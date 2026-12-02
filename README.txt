@@ -1,0 +1,1 @@
+Privacy-clean mobile app package. Upload index.html, manifest.json, and sw.js to your public static hosting repository. No expense entries are embedded. User data is stored locally in the browser and does not sync automatically.

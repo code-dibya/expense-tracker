@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d"><link rel="manifest" href="manifest.json">
+<title>Personal Finance Tracker</title>
+<style>
+:root{--navy:#172b4d;--blue:#3267e3;--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#6c7890;--line:#e3e9f2;--green:#14845b;--red:#c2413a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,#172b4d,#254f91);color:#fff;padding:22px 18px 28px;border-radius:0 0 24px 24px}header .top{max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:1.35rem;margin:0}header p{color:#d8e3f5;margin:7px 0 0;font-size:.9rem}
+main{max-width:1080px;margin:16px auto;padding:0 14px}.monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}.monthbar input{max-width:180px;font-weight:650}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 4px 16px #13264c08}.card .label{font-size:.82rem;color:var(--muted)}.value{font-size:1.35rem;font-weight:760;margin-top:5px;word-break:break-word}.sub{font-size:.78rem;color:var(--muted);margin-top:4px}
+.panel{margin-top:14px}.panel h2{font-size:1.04rem;margin:0 0 13px;display:flex;align-items:center;justify-content:space-between}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:5px}input,select,textarea,button{font:inherit;width:100%;border:1px solid #d5deeb;border-radius:10px;padding:11px;background:#fff;color:var(--ink)}textarea{resize:vertical;min-height:42px}button{border:0;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:#eaf0ff;color:#2856bb}button.ghost{background:#f0f3f8;color:#34445e}button.danger{background:#fee7e7;color:#a12626}.full{grid-column:1/-1}.smallbtn{width:auto;padding:8px 10px;font-size:.82rem}
+.tabs{display:flex;gap:7px;overflow:auto;margin:14px 0}.tab{white-space:nowrap;background:#e8edf6;color:#35465f;padding:9px 12px;border-radius:99px;font-size:.83rem;font-weight:700}.tab.active{background:var(--navy);color:#fff}
+.baritem{margin:10px 0}.barhead{display:flex;justify-content:space-between;gap:8px;font-size:.86rem}.bar{height:9px;background:#edf1f7;border-radius:99px;overflow:hidden;margin-top:5px}.fill{height:100%;background:linear-gradient(90deg,#3267e3,#6e9cff);border-radius:99px}
+.list{display:flex;flex-direction:column;gap:8px}.transaction{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px;border:1px solid var(--line);border-radius:12px}.txmain{min-width:0}.txdesc{font-weight:700;overflow-wrap:anywhere}.txmeta{font-size:.77rem;color:var(--muted);margin-top:3px}.txamount{text-align:right;font-weight:750;white-space:nowrap}.txactions{display:flex;gap:6px;grid-column:1/-1}.txactions button{width:auto;padding:6px 10px;font-size:.75rem}
+.budgetrow{display:grid;grid-template-columns:1fr auto;gap:7px;margin:12px 0}.budgetrow input{max-width:135px}.budgetstatus{grid-column:1/-1;font-size:.78rem;color:var(--muted)}.budgetstatus.over{color:var(--red);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1;min-width:120px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{background:#f8fafc;color:#4d5d75}
+.empty{padding:20px;text-align:center;color:var(--muted)}.notice{padding:10px 12px;background:#fff7df;border:1px solid #f3df9d;border-radius:10px;color:#735a0e;font-size:.82rem;margin-top:10px}
+.hidden{display:none!important}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}form{grid-template-columns:repeat(3,1fr)}.layout2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.layout2 .panel{margin-top:14px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><h1>💸 Personal Finance</h1><p>Track spending, budgets, and monthly trends</p></div><button id="installBtn" class="ghost smallbtn hidden">Install</button></div></header>
+<main>
+<div class="monthbar"><strong>Dashboard month</strong><input type="month" id="monthPicker"></div>
+<div class="cards">
+<div class="card"><div class="label">Monthly expenses</div><div class="value" id="monthlySpend">₹0</div><div class="sub" id="monthCompare"></div></div>
+<div class="card"><div class="label">Income</div><div class="value" id="monthlyIncome">₹0</div><div class="sub">This month</div></div>
+<div class="card"><div class="label">Net cash flow</div><div class="value" id="cashFlow">₹0</div><div class="sub">Income minus expenses</div></div>
+<div class="card"><div class="label">Transactions</div><div class="value" id="txCount">0</div><div class="sub">Selected month</div></div>
+</div>
+<div class="tabs"><button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="add">Add transaction</button><button class="tab" data-tab="budgets">Budgets</button><button class="tab" data-tab="history">History & backup</button></div>
+<section id="dashboard">
+<div class="layout2"><div class="panel"><h2>Category spending</h2><div id="categoryChart"></div></div><div class="panel"><h2>Budget status</h2><div id="budgetStatus"></div></div></div>
+<div class="panel"><h2>Recent transactions</h2><div id="recent"></div></div>
+</section>
+<section id="add" class="hidden"><div class="panel"><h2>Add transaction</h2><form id="txForm">
+<div><label>Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+<div><label>Date</label><input id="date" type="date" required></div>
+<div><label>Category</label><select id="category"></select></div>
+<div><label>Description</label><input id="description" placeholder="e.g., groceries, salary" required></div>
+<div><label>Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Payment method</label><select id="payment"><option>UPI</option><option>Cash</option><option>Credit Card</option><option>Debit Card</option><option>Bank transfer</option><option>Other</option></select></div>
+<div class="full"><label>Notes</label><textarea id="notes" placeholder="Optional details"></textarea></div>
+<button class="full" type="submit">Save transaction</button></form></div></section>
+<section id="budgets" class="hidden"><div class="panel"><h2>Monthly category budgets</h2><p class="sub">Set a monthly limit per category. Budget warnings appear when you approach or exceed a limit.</p><div id="budgetEditor"></div><div class="actions"><button id="saveBudgets">Save budgets</button><button class="secondary" id="resetBudgets">Reset budgets</button></div></div></section>
+<section id="history" class="hidden"><div class="panel"><h2>History & backup</h2><div class="actions"><button id="exportJSON">Export full backup</button><button class="secondary" id="exportCSV">Export CSV</button><label class="secondary" style="padding:10px;border-radius:10px;text-align:center;cursor:pointer">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hidden"></label></div><p class="notice">Your data is stored on this device/browser. Export a backup regularly. It does not automatically sync between devices.</p><h3>All transactions</h3><div id="historyList"></div></div></section>
+</main>
+<script>
+const CATS=["Groceries", "Rent", "Transport", "Medicine/Healthcare", "Utilities", "Household", "Food/Eating Out", "Baby/Family", "Insurance", "Shopping", "Entertainment", "Travel", "Education", "Subscriptions", "Other"],SEED=[],STORE="personalFinanceTracker_v2";
+let state=JSON.parse(localStorage.getItem(STORE)||"null")||{transactions:[],budgets:{}};
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);
+const today=new Date();$("monthPicker").value=today.toISOString().slice(0,7);$("date").value=today.toISOString().slice(0,10);
+CATS.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;$("category").appendChild(o)});
+function save(){localStorage.setItem(STORE,JSON.stringify(state));render()}
+function monthItems(m){return state.transactions.filter(t=>t.date.slice(0,7)===m)}
+function total(items,type){return items.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function render(){const m=$("monthPicker").value,items=monthItems(m),expenses=total(items,"expense"),income=total(items,"income"),prev=new Date(m+"-01");prev.setMonth(prev.getMonth()-1);let pmonth=prev.toISOString().slice(0,7),p=total(monthItems(pmonth),"expense");$("monthlySpend").textContent=money(expenses);$("monthlyIncome").textContent=money(income);$("cashFlow").textContent=money(income-expenses);$("txCount").textContent=items.length;$("monthCompare").textContent=p?`${expenses>=p?"▲":"▼"} ${money(Math.abs(expenses-p))} vs previous month`:"No previous-month data";
+const by={};CATS.forEach(c=>by[c]=0);items.filter(t=>t.type==="expense").forEach(t=>by[t.category]=(by[t.category]||0)+Number(t.amount));const max=Math.max(...Object.values(by),1);
+$("categoryChart").innerHTML=CATS.filter(c=>by[c]>0).sort((a,b)=>by[b]-by[a]).map(c=>`<div class="baritem"><div class="barhead"><span>${c}</span><b>${money(by[c])}</b></div><div class="bar"><div class="fill" style="width:${Math.max(2,by[c]/max*100)}%"></div></div></div>`).join("")||'<div class="empty">No expenses recorded for this month.</div>';
+const budgetHtml=CATS.filter(c=>state.budgets[c]>0).map(c=>{let spent=by[c]||0,b=Number(state.budgets[c]),pct=Math.min(100,spent/b*100),over=spent>b;return `<div class="baritem"><div class="barhead"><span>${c}</span><b>${money(spent)} / ${money(b)}</b></div><div class="bar"><div class="fill" style="width:${pct}%;${over?"background:#d34b4b":""}"></div></div><div class="sub">${over?"Over budget by "+money(spent-b):money(b-spent)+" remaining"}</div></div>`}).join("")||'<div class="empty">No budgets set yet. Set limits in the Budgets tab.</div>';
+$("budgetStatus").innerHTML=budgetHtml;
+const recent=items.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);$("recent").innerHTML=renderList(recent);
+$("budgetEditor").innerHTML=CATS.map(c=>`<div class="budgetrow"><label>${c}<input type="number" min="0" step="100" data-budget="${c}" placeholder="Monthly limit ₹" value="${state.budgets[c]||""}"></label><div class="budgetstatus">${by[c]?money(by[c])+" spent this month":""}</div></div>`).join("");
+$("historyList").innerHTML=renderList(state.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date)));
+}
+function renderList(items){return items.length?'<div class="list">'+items.map(t=>`<div class="transaction"><div class="txmain"><div class="txdesc">${esc(t.description)}</div><div class="txmeta">${t.date} · ${esc(t.category)} · ${esc(t.payment||"")}${t.notes?" · "+esc(t.notes):""}</div></div><div class="txamount" style="color:${t.type==="income"?"#14845b":"#172033"}">${t.type==="income"?"+":"−"}${money(t.amount)}</div><div class="txactions"><button class="danger" onclick="deleteTx('${t.id}')">Delete</button></div></div>`).join("")+'</div>':'<div class="empty">No transactions yet.</div>'}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.deleteTx=id=>{if(confirm("Delete this transaction?")){state.transactions=state.transactions.filter(t=>t.id!==id);save()}};
+$("monthPicker").onchange=render;
+$("txForm").onsubmit=e=>{e.preventDefault();state.transactions.push({id:Date.now().toString(),type:$("type").value,date:$("date").value,category:$("category").value,description:$("description").value,amount:Number($("amount").value),payment:$("payment").value,notes:$("notes").value});e.target.reset();$("date").value=today.toISOString().slice(0,10);save();document.querySelector('[data-tab="dashboard"]').click()};
+$("saveBudgets").onclick=()=>{document.querySelectorAll("[data-budget]").forEach(i=>{let val=Number(i.value);if(val>0)state.budgets[i.dataset.budget]=val;else delete state.budgets[i.dataset.budget]});save();alert("Budgets saved.")};
+$("resetBudgets").onclick=()=>{if(confirm("Clear all category budgets?")){state.budgets={};save()}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");["dashboard","add","budgets","history"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));render()});
+function download(name,blob){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("exportJSON").onclick=()=>download("expense_tracker_backup.json",new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+$("exportCSV").onclick=()=>{let rows=[["Type","Date","Category","Description","Amount","Payment","Notes"],...state.transactions.map(t=>[t.type,t.date,t.category,t.description,t.amount,t.payment,t.notes])];let csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");download("expenses.csv",new Blob([csv],{type:"text/csv"}))};
+$("importFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let imported=JSON.parse(await f.text());if(!imported.transactions||!Array.isArray(imported.transactions))throw Error("Invalid backup");if(confirm("Import backup? This replaces current app data.")){state=imported;save();alert("Backup imported.")}}catch(err){alert("Could not import this backup file.")}e.target.value=""};
+render();
+let deferredInstall;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").classList.remove("hidden")});$("installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();deferredInstall=null}};
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(console.warn)}
+</script>
+</body></html>
