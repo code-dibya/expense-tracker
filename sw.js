@@ -1,42 +1,18 @@
-const CACHE_NAME = "expense-tracker-cache-v3";
-const APP_FILES = ["./", "./index.html", "./manifest.json"];
-
+const CACHE = "expense-pwa-v2";
+const FILES = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const cacheNames = await caches.keys();
-    await Promise.all(cacheNames.filter(name => name.startsWith("expense-tracker-cache-") && name !== CACHE_NAME)
-      .map(name => caches.delete(name)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("expense-pwa-") && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
-  const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin !== self.location.origin) return;
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      // Network-first ensures GitHub Pages updates are picked up on the next visit.
-      const response = await fetch(event.request);
-      if (response && response.ok) cache.put(event.request, response.clone()).catch(() => {});
-      return response;
-    } catch (error) {
-      const cached = await cache.match(event.request);
-      if (cached) return cached;
-      if (event.request.mode === "navigate") {
-        return (await cache.match("./index.html")) || Response.error();
-      }
-      return Response.error();
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    if (response.ok && new URL(event.request.url).origin === self.location.origin) {
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(event.request, copy));
     }
-  })());
+    return response;
+  })));
 });
