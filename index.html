@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172b4d">
-  <meta name="description" content="A private personal finance tracker for monthly expenses, category summaries and budgets.">
+  <meta name="description" content="A private personal finance tracker for expenses, income, investments and credit card payments.">
   <link rel="manifest" href="manifest.json">
   <title>Personal Finance Tracker</title>
   <style>
@@ -72,10 +72,11 @@
     .transaction { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; }
     .txmain { min-width: 0; }
     .txdesc { font-weight: 700; overflow-wrap: anywhere; }
-    .txmeta { margin-top: 3px; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+    .txmeta { margin-top: 3px; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; line-height: 1.5; }
     .txamount { text-align: right; font-weight: 750; white-space: nowrap; }
     .txactions { grid-column: 1 / -1; display: flex; gap: 6px; }
     .txactions button { width: auto; padding: 6px 10px; font-size: .75rem; }
+    .type-pill { display: inline-block; padding: 2px 7px; margin-right: 4px; border-radius: 99px; background: #edf2fb; color: #405675; font-size: .68rem; font-weight: 700; }
     .budgetrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(115px, 150px); align-items: end; gap: 9px; margin: 12px 0; }
     .budgetstatus { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
     .budgetstatus.over { color: var(--red); font-weight: 700; }
@@ -92,26 +93,33 @@
     .muted { color: var(--muted); }
     .positive { color: var(--green); }
     .negative { color: var(--red); }
-    .section-note { color: var(--muted); font-size: .77rem; margin: -5px 0 10px; }
+    .section-note { color: var(--muted); font-size: .77rem; margin: -5px 0 10px; line-height: 1.45; }
+    .mini-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .mini-metric { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fbfcfe; }
+    .mini-metric .label { color: var(--muted); font-size: .72rem; }
+    .mini-metric .value { font-size: 1.02rem; }
     @media (min-width: 700px) {
       .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .layout2 { grid-template-columns: 1fr 1fr; gap: 14px; }
       .layout2 .panel { margin-top: 14px; }
       form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .panel { padding: 17px; }
+      .mini-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 420px) {
       .monthbar { align-items: flex-start; flex-direction: column; }
       .monthbar input { max-width: none; }
       .value { font-size: 1.2rem; }
       td, th { padding: 8px; }
+      form { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="top">
-      <div><h1>💸 Personal Finance</h1><p>Track spending, budgets and monthly trends</p></div>
+      <div><h1>💸 Personal Finance</h1><p>Track spending, income, investments and card payments</p></div>
       <button id="installBtn" class="ghost smallbtn hidden" type="button">Install</button>
     </div>
   </header>
@@ -120,8 +128,8 @@
     <div class="cards">
       <div class="card"><div class="label">Monthly expenses</div><div class="value" id="monthlySpend">₹0</div><div class="sub" id="monthCompare">—</div></div>
       <div class="card"><div class="label">Income</div><div class="value" id="monthlyIncome">₹0</div><div class="sub">Selected month</div></div>
-      <div class="card"><div class="label">Net cash flow</div><div class="value" id="cashFlow">₹0</div><div class="sub">Income minus expenses</div></div>
-      <div class="card"><div class="label">Transactions</div><div class="value" id="txCount">0</div><div class="sub">Selected month</div></div>
+      <div class="card"><div class="label">Investment contributions</div><div class="value" id="monthlyInvestments">₹0</div><div class="sub">FD, RD, PPF and other investments</div></div>
+      <div class="card"><div class="label">Available surplus</div><div class="value" id="availableSurplus">₹0</div><div class="sub">Income + withdrawals − expenses − contributions</div></div>
     </div>
     <nav class="tabs" aria-label="App sections">
       <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
@@ -129,12 +137,11 @@
       <button class="tab" data-tab="budgets" type="button">Budgets</button>
       <button class="tab" data-tab="history" type="button">History &amp; backup</button>
     </nav>
-
     <section id="dashboard">
       <div class="layout2">
         <div class="panel">
           <h2>Category-wise expenditure</h2>
-          <p class="section-note">Selected month · expenses only</p>
+          <p class="section-note">Selected month · expense transactions only. Investments and card bill settlements are excluded.</p>
           <div id="categoryChart"></div>
           <div class="tablewrap" id="categoryTable"></div>
         </div>
@@ -148,40 +155,58 @@
         <h2>Monthly spending trend <span class="muted" style="font-size:.72rem;font-weight:500">Last 12 months</span></h2>
         <div id="monthlyTrend"></div>
       </div>
+      <div class="layout2">
+        <div class="panel">
+          <h2>Savings &amp; investments</h2>
+          <p class="section-note">Contributions and withdrawals are tracked separately from day-to-day expenses. These are recorded cash flows, not live portfolio values or returns.</p>
+          <div id="investmentMetrics" class="mini-metrics"></div>
+          <div class="tablewrap" id="investmentSummary"></div>
+        </div>
+        <div class="panel">
+          <h2>Credit card activity</h2>
+          <p class="section-note">Purchases count as expenses. Bill payments are shown separately as settlements and are not counted as a second expense.</p>
+          <div class="tablewrap" id="cardSummary"></div>
+        </div>
+      </div>
       <div class="panel">
         <h2>Monthly summary</h2>
-        <p class="section-note">Matches the month-by-month view in your Excel tracker</p>
+        <p class="section-note">Last 12 months · card bill payments shown separately, not included in expenses.</p>
         <div class="tablewrap" id="monthlySummary"></div>
       </div>
       <div class="panel"><h2>Recent transactions</h2><div id="recent"></div></div>
     </section>
-
     <section id="add" class="hidden">
       <div class="panel">
         <h2 id="formTitle">Add transaction</h2>
         <form id="txForm">
-          <div><label for="type">Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div><label for="type">Transaction type</label><select id="type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="investment">Investment contribution</option>
+            <option value="investmentWithdrawal">Investment withdrawal</option>
+            <option value="cardPayment">Credit card payment</option>
+          </select></div>
           <div><label for="date">Date</label><input id="date" type="date" required></div>
-          <div><label for="category">Category</label><select id="category"></select></div>
-          <div><label for="description">Description / Spent on</label><input id="description" placeholder="e.g. groceries, salary" maxlength="120" required></div>
+          <div id="categoryWrap"><label for="category" id="categoryLabel">Expense category</label><select id="category"></select></div>
+          <div><label for="description" id="descriptionLabel">Description / Spent on</label><input id="description" placeholder="e.g. groceries, rent" maxlength="120" required></div>
           <div><label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
-          <div><label for="payment">Payment method</label><select id="payment"><option>UPI</option><option>Cash</option><option>Credit Card</option><option>Debit Card</option><option>Bank transfer</option><option>Other</option><option value="">Not specified</option></select></div>
+          <div><label for="payment" id="paymentLabel">Payment method</label><select id="payment"></select></div>
+          <div id="accountWrap" class="hidden"><label for="account" id="accountLabel">Account / card</label><input id="account" list="accountSuggestions" maxlength="100" placeholder="e.g. bank, institution or card"><datalist id="accountSuggestions"><option value="SBI Cashback"></option><option value="ICICI Coral RuPay"></option></datalist><div class="sub" id="accountHelp"></div></div>
           <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Optional details" maxlength="500"></textarea></div>
           <button class="full" id="saveTxBtn" type="submit">Save transaction</button>
           <button class="full secondary hidden" id="cancelEditBtn" type="button">Cancel editing</button>
         </form>
+        <p class="section-note" style="margin:12px 0 0">Tip: record a purchase made with a credit card as an Expense and select the card. Record the later bill payment as Credit card payment. Only the purchase is counted in expenses. Record term, health and vehicle insurance premiums under Expense → Insurance; use the insurance-investment instrument for ULIP/endowment contributions. For FD/RD maturity, you can record principal as an investment withdrawal and interest separately as Income → Interest / Dividend.</p>
       </div>
     </section>
-
     <section id="budgets" class="hidden">
       <div class="panel">
         <h2>Monthly category budgets</h2>
-        <p class="section-note">Set a monthly spending limit for each category.</p>
+        <p class="section-note">Set a monthly spending limit for each expense category. Investment contributions and card bill payments do not consume an expense budget.</p>
         <div id="budgetEditor"></div>
         <div class="actions"><button id="saveBudgets" type="button">Save budgets</button><button id="resetBudgets" class="secondary" type="button">Reset budgets</button></div>
       </div>
     </section>
-
     <section id="history" class="hidden">
       <div class="panel">
         <h2>History &amp; backup</h2>
@@ -190,15 +215,14 @@
           <button id="exportCSV" class="secondary" type="button">Export CSV</button>
           <label class="file-button">Import JSON / CSV / Excel<input id="importFile" type="file" accept=".json,.csv,.xlsx,.xls,.xlsm,.xlsb,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
         </div>
-        <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). Excel files are read in this browser; the workbook itself is not uploaded. The Excel-reading library is loaded from the official SheetJS CDN only when you import an Excel file.</p>
-        <p class="notice">Your transactions are stored in this browser on this device. They do not automatically sync between your computer and phone. Export JSON backups regularly and keep a copy somewhere safe. Clearing browser data can erase locally stored transactions.</p>
+        <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). New exports include transaction type and account/card fields. Older backups remain supported. Excel files are read in this browser; the workbook itself is not uploaded.</p>
+        <p class="notice">Your transactions are stored in this browser on this device. They do not automatically sync between your computer and phone. Export JSON backups regularly and keep a copy somewhere safe. Clearing browser data can erase locally stored transactions. This update keeps your existing local transactions and budgets in place.</p>
         <p id="importStatus" class="notice success-note hidden" role="status"></p>
         <h3>All transactions</h3>
         <div id="historyList"></div>
       </div>
     </section>
   </main>
-
   <script>
     "use strict";
     const CATEGORIES = [
@@ -206,8 +230,15 @@
       "Household", "Food/Eating Out", "Baby/Family", "Insurance", "Shopping",
       "Entertainment", "Travel", "Education", "Subscriptions", "Other"
     ];
+    const INCOME_CATEGORIES = ["Salary", "Bonus", "Interest / Dividend", "Business / Freelance", "Gift / Reimbursement", "Other income"];
+    const INVESTMENT_OPTIONS = [
+      "Savings account / emergency fund", "Fixed Deposit (FD)", "Recurring Deposit (RD)", "Public Provident Fund (PPF)",
+      "Mutual Funds", "National Pension System (NPS)", "Stocks / ETFs", "Gold",
+      "Insurance investment (ULIP / Endowment)", "Other investment"
+    ];
+    const CARD_PAYMENT_CATEGORY = "Credit Card Payment";
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.1.0";
+    const APP_VERSION = "2.2.0";
     const $ = (id) => document.getElementById(id);
     let state = loadState();
     let editingId = null;
@@ -222,12 +253,9 @@
             budgets: saved.budgets && typeof saved.budgets === "object" ? saved.budgets : {}
           };
         }
-      } catch (error) {
-        console.warn("Could not read saved expense data:", error);
-      }
+      } catch (error) { console.warn("Could not read saved finance data:", error); }
       return { transactions: [], budgets: {} };
     }
-
     function localISODate(date = new Date()) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -247,19 +275,52 @@
       if (typeof value === "number") return value;
       return Number(String(value ?? "").replace(/[₹,\s]/g, ""));
     }
+    function normalizeType(value) {
+      const raw = String(value ?? "expense").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+      if (["income", "earning", "earnings"].includes(raw)) return "income";
+      if (["investment", "investment contribution", "contribution", "savings", "saving"].includes(raw)) return "investment";
+      if (["investment withdrawal", "investmentwithdrawal", "withdrawal", "redemption", "investment redemption"].includes(raw)) return "investmentWithdrawal";
+      if (["credit card payment", "creditcardpayment", "card payment", "cardpayment", "card bill payment", "cc payment"].includes(raw)) return "cardPayment";
+      return "expense";
+    }
+    function categoryOptionsForType(type) {
+      if (type === "income") return INCOME_CATEGORIES;
+      if (type === "investment" || type === "investmentWithdrawal") return INVESTMENT_OPTIONS;
+      if (type === "cardPayment") return [CARD_PAYMENT_CATEGORY];
+      return CATEGORIES;
+    }
+    function normalizeInvestmentCategory(value) {
+      const raw = String(value ?? "").trim().toLowerCase();
+      const aliases = {
+        "fd": "Fixed Deposit (FD)", "fixed deposit": "Fixed Deposit (FD)",
+        "rd": "Recurring Deposit (RD)", "recurring deposit": "Recurring Deposit (RD)",
+        "ppf": "Public Provident Fund (PPF)", "public provident fund": "Public Provident Fund (PPF)",
+        "mf": "Mutual Funds", "mutual fund": "Mutual Funds", "mutual funds": "Mutual Funds",
+        "nps": "National Pension System (NPS)", "stocks": "Stocks / ETFs", "etf": "Stocks / ETFs",
+        "ulip": "Insurance investment (ULIP / Endowment)"
+      };
+      return aliases[raw] || value;
+    }
     function normalizeTransaction(t) {
       if (!t || typeof t !== "object") return null;
       const date = normalizeDate(t.date || t.Date);
       const amount = numberValue(t.amount ?? t.Amount);
-      const category = String(t.category || t.Category || "Other");
-      const description = String(t.description || t.spentOn || t["Description / Spent on"] || t.Description || "Unspecified");
+      const type = normalizeType(t.type ?? t.Type);
+      const rawCategory = String(t.category || t.Category || "").trim();
+      const options = categoryOptionsForType(type);
+      let category;
+      if (type === "cardPayment") category = CARD_PAYMENT_CATEGORY;
+      else if (type === "investment" || type === "investmentWithdrawal") {
+        const candidate = normalizeInvestmentCategory(rawCategory);
+        category = options.includes(candidate) ? candidate : "Other investment";
+      } else category = options.includes(rawCategory) ? rawCategory : options[options.length - 1];
+      const description = String(t.description || t.spentOn || t["Description / Spent on"] || t.Description || (type === "cardPayment" ? "Credit card bill payment" : "Unspecified"));
       if (!date || !Number.isFinite(amount) || amount <= 0) return null;
       return {
         id: String(t.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
-        type: t.type === "income" || String(t.Type || "").toLowerCase() === "income" ? "income" : "expense",
-        date, category: CATEGORIES.includes(category) ? category : "Other",
-        description, amount,
-        payment: String(t.payment || t.Payment || ""),
+        type, date, category, description, amount,
+        payment: String(t.payment || t.Payment || t.paymentMethod || ""),
+        account: String(t.account || t.Account || t.card || t.Card || t.institution || t.Institution || ""),
         notes: String(t.notes || t.Notes || "")
       };
     }
@@ -282,21 +343,26 @@
       return Number.isNaN(parsed.getTime()) ? "" : localISODate(parsed);
     }
     function save() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch (error) {
-        alert("The browser could not save this change. Your device storage may be full. Export a backup and try again.");
-        console.error(error);
-      }
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+      catch (error) { alert("The browser could not save this change. Export a backup and try again."); console.error(error); }
       render();
     }
     function selectedMonth() { return $("monthPicker").value || localISODate().slice(0, 7); }
     function itemsForMonth(key) { return state.transactions.filter(t => monthKey(t.date) === key); }
     function total(items, type) { return items.filter(t => t.type === type).reduce((sum, t) => sum + Number(t.amount), 0); }
+    function sumBy(items, predicate) { return items.filter(predicate).reduce((sum, t) => sum + Number(t.amount), 0); }
     function categoryTotals(items) {
       const totals = Object.fromEntries(CATEGORIES.map(c => [c, 0]));
       items.filter(t => t.type === "expense").forEach(t => { totals[t.category] = (totals[t.category] || 0) + Number(t.amount); });
       return totals;
+    }
+    function groupTotals(items, predicate, keyFn) {
+      const result = {};
+      items.filter(predicate).forEach(t => {
+        const key = keyFn(t) || "Not specified";
+        result[key] = (result[key] || 0) + Number(t.amount);
+      });
+      return result;
     }
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -313,24 +379,36 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       });
     }
-
+    function transactionTypeLabel(type) {
+      return ({ expense: "Expense", income: "Income", investment: "Investment contribution", investmentWithdrawal: "Investment withdrawal", cardPayment: "Credit card payment" })[type] || "Expense";
+    }
+    function transactionSign(type) {
+      if (type === "income" || type === "investmentWithdrawal") return "+";
+      if (type === "cardPayment") return "↔ ";
+      return "−";
+    }
     function render() {
       const key = selectedMonth();
       const items = itemsForMonth(key);
       const expenses = total(items, "expense");
       const income = total(items, "income");
+      const contributions = total(items, "investment");
+      const withdrawals = total(items, "investmentWithdrawal");
+      const available = income + withdrawals - expenses - contributions;
       const previous = total(itemsForMonth(getPreviousMonth(key)), "expense");
       $("monthlySpend").textContent = money(expenses);
       $("monthlyIncome").textContent = money(income);
-      $("cashFlow").textContent = money(income - expenses);
-      $("cashFlow").className = `value ${income - expenses >= 0 ? "positive" : "negative"}`;
-      $("txCount").textContent = String(items.length);
+      $("monthlyInvestments").textContent = money(contributions);
+      $("availableSurplus").textContent = money(available);
+      $("availableSurplus").className = `value ${available >= 0 ? "positive" : "negative"}`;
       $("monthCompare").textContent = previous > 0
         ? `${expenses >= previous ? "▲" : "▼"} ${money(Math.abs(expenses - previous))} vs ${monthLabel(getPreviousMonth(key), { month: "short", year: "numeric" })}`
         : "No previous-month data";
       renderCategorySummary(items);
       renderBudgetStatus(items);
       renderMonthlyTrend(key);
+      renderInvestmentSummary(items);
+      renderCardSummary(items);
       renderMonthlySummary(key);
       const recent = items.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 8);
       $("recent").innerHTML = renderTransactionList(recent, "No transactions recorded for this month.");
@@ -339,7 +417,6 @@
       $("historyList").innerHTML = renderTransactionList(history, "No transactions yet.");
       bindTransactionActions();
     }
-
     function renderCategorySummary(items) {
       const byCategory = categoryTotals(items);
       const totalExpenses = total(items, "expense");
@@ -348,21 +425,15 @@
       const largest = Math.max(...ordered.map(x => x.amount), 1);
       $("categoryChart").innerHTML = totalExpenses > 0
         ? ordered.filter(x => x.amount > 0).map(x => `
-            <div class="baritem">
-              <div class="barhead"><span>${escapeHTML(x.category)}</span><b>${money(x.amount)}</b></div>
-              <div class="bar"><div class="fill" style="width:${Math.max(2, x.amount / largest * 100)}%"></div></div>
-            </div>`).join("")
+            <div class="baritem"><div class="barhead"><span>${escapeHTML(x.category)}</span><b>${money(x.amount)}</b></div>
+              <div class="bar"><div class="fill" style="width:${Math.max(2, x.amount / largest * 100)}%"></div></div></div>`).join("")
         : '<div class="empty">No expenses recorded for this month.</div>';
       const rows = ordered.map(x => {
         const share = totalExpenses > 0 ? x.amount / totalExpenses * 100 : 0;
         return `<tr><td>${escapeHTML(x.category)}</td><td class="num">${money(x.amount)}</td><td class="share-cell"><div>${share.toFixed(1)}%</div><div class="share-track"><div class="share-fill" style="width:${share}%"></div></div></td></tr>`;
       }).join("");
-      $("categoryTable").innerHTML = `
-        <h3>Category summary</h3>
-        <table><thead><tr><th>Category</th><th class="num">Spending</th><th>Share</th></tr></thead>
-        <tbody>${rows}</tbody><tfoot><tr><td>Total expenses</td><td class="num">${money(totalExpenses)}</td><td class="num">${totalExpenses ? "100.0%" : "0.0%"}</td></tr></tfoot></table>`;
+      $("categoryTable").innerHTML = `<h3>Category summary</h3><table><thead><tr><th>Category</th><th class="num">Spending</th><th>Share</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total expenses</td><td class="num">${money(totalExpenses)}</td><td class="num">${totalExpenses ? "100.0%" : "0.0%"}</td></tr></tfoot></table>`;
     }
-
     function renderBudgetStatus(items) {
       const by = categoryTotals(items);
       const configured = CATEGORIES.filter(c => Number(state.budgets[c]) > 0);
@@ -376,18 +447,14 @@
           <div class="sub ${over ? "negative" : ""}">${over ? `Over budget by ${money(spent - limit)}` : `${money(limit - spent)} remaining`}</div></div>`;
       }).join("") : '<div class="empty">No budgets set yet. Set category limits in the Budgets tab.</div>';
     }
-
     function renderMonthlyTrend(key) {
       const months = getLast12Months(key);
       const values = months.map(m => total(itemsForMonth(m), "expense"));
       const max = Math.max(...values, 1);
       $("monthlyTrend").innerHTML = `<div class="trend-scroll"><div class="trend-bars">${months.map((m, i) => {
         const height = values[i] > 0 ? Math.max(3, values[i] / max * 100) : 1;
-        const label = monthLabel(m, { month: "short" });
-        return `<div class="trend-col" title="${escapeHTML(monthLabel(m))}: ${money(values[i])}">
-          <div class="trend-amount">${values[i] ? moneyCompact(values[i]) : "—"}</div>
-          <div class="trend-bar-area"><div class="trend-bar" style="height:${height}%"></div></div>
-          <div class="trend-month">${escapeHTML(label)}</div></div>`;
+        return `<div class="trend-col" title="${escapeHTML(monthLabel(m))}: ${money(values[i])}"><div class="trend-amount">${values[i] ? moneyCompact(values[i]) : "—"}</div>
+          <div class="trend-bar-area"><div class="trend-bar" style="height:${height}%"></div></div><div class="trend-month">${escapeHTML(monthLabel(m, { month: "short" }))}</div></div>`;
       }).join("")}</div></div>`;
     }
     function moneyCompact(value) {
@@ -395,28 +462,58 @@
       if (value >= 1000) return `₹${(value / 1000).toFixed(value >= 10000 ? 0 : 1)}k`;
       return `₹${Math.round(value)}`;
     }
-
+    function renderInvestmentSummary(items) {
+      const contributions = total(items, "investment");
+      const withdrawals = total(items, "investmentWithdrawal");
+      const allContributions = total(state.transactions, "investment");
+      const allWithdrawals = total(state.transactions, "investmentWithdrawal");
+      $("investmentMetrics").innerHTML = `
+        <div class="mini-metric"><div class="label">Contributed this month</div><div class="value">${money(contributions)}</div></div>
+        <div class="mini-metric"><div class="label">Withdrawn this month</div><div class="value">${money(withdrawals)}</div></div>
+        <div class="mini-metric"><div class="label">Total contributed · all time</div><div class="value">${money(allContributions)}</div></div>
+        <div class="mini-metric"><div class="label">Total withdrawn · all time</div><div class="value">${money(allWithdrawals)}</div></div>
+        <div class="mini-metric"><div class="label">Net contributions · all time</div><div class="value">${money(allContributions - allWithdrawals)}</div></div>`;
+      const byContribution = groupTotals(items, t => t.type === "investment", t => t.category);
+      const byWithdrawal = groupTotals(items, t => t.type === "investmentWithdrawal", t => t.category);
+      const instruments = [...new Set([...Object.keys(byContribution), ...Object.keys(byWithdrawal)])].sort((a, b) => a.localeCompare(b));
+      if (!instruments.length) {
+        $("investmentSummary").innerHTML = '<div class="empty">No investment contributions or withdrawals recorded for this month.</div>';
+        return;
+      }
+      const rows = instruments.map(name => `<tr><td>${escapeHTML(name)}</td><td class="num">${money(byContribution[name] || 0)}</td><td class="num">${money(byWithdrawal[name] || 0)}</td><td class="num">${money((byContribution[name] || 0) - (byWithdrawal[name] || 0))}</td></tr>`).join("");
+      $("investmentSummary").innerHTML = `<table><thead><tr><th>Instrument</th><th class="num">Contributed</th><th class="num">Withdrawn</th><th class="num">Net</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total this month</td><td class="num">${money(contributions)}</td><td class="num">${money(withdrawals)}</td><td class="num">${money(contributions - withdrawals)}</td></tr></tfoot></table>`;
+    }
+    function renderCardSummary(items) {
+      const isCardPurchase = t => t.type === "expense" && /credit\s*card/i.test(t.payment || "");
+      const purchases = groupTotals(items, isCardPurchase, t => t.account || "Card not specified");
+      const payments = groupTotals(items, t => t.type === "cardPayment", t => t.account || "Card not specified");
+      const cards = [...new Set([...Object.keys(purchases), ...Object.keys(payments)])].sort((a, b) => a.localeCompare(b));
+      if (!cards.length) {
+        $("cardSummary").innerHTML = '<div class="empty">No credit card purchases or bill payments recorded for this month.</div>';
+        return;
+      }
+      const rows = cards.map(card => `<tr><td>${escapeHTML(card)}</td><td class="num">${money(purchases[card] || 0)}</td><td class="num">${money(payments[card] || 0)}</td></tr>`).join("");
+      $("cardSummary").innerHTML = `<table><thead><tr><th>Card</th><th class="num">Purchases</th><th class="num">Bills paid</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="num">${money(sumBy(items, isCardPurchase))}</td><td class="num">${money(total(items, "cardPayment"))}</td></tr></tfoot></table>`;
+    }
     function renderMonthlySummary(key) {
       const months = getLast12Months(key).slice().reverse();
       const rows = months.map(m => {
         const monthItems = itemsForMonth(m);
-        const expenseCount = monthItems.filter(t => t.type === "expense").length;
-        return `<tr><td>${escapeHTML(monthLabel(m))}</td><td class="num">${money(total(monthItems, "expense"))}</td><td class="num">${expenseCount}</td></tr>`;
+        return `<tr><td>${escapeHTML(monthLabel(m))}</td><td class="num">${money(total(monthItems, "expense"))}</td><td class="num">${money(total(monthItems, "investment"))}</td><td class="num">${money(total(monthItems, "investmentWithdrawal"))}</td><td class="num">${money(total(monthItems, "cardPayment"))}</td></tr>`;
       }).join("");
-      $("monthlySummary").innerHTML = `<table><thead><tr><th>Month</th><th class="num">Total spending</th><th class="num">Expense transaction count</th></tr></thead><tbody>${rows}</tbody></table>`;
+      $("monthlySummary").innerHTML = `<table><thead><tr><th>Month</th><th class="num">Expenses</th><th class="num">Invested</th><th class="num">Withdrawn</th><th class="num">Card bills paid</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
-
     function renderTransactionList(items, emptyMessage) {
       if (!items.length) return `<div class="empty">${escapeHTML(emptyMessage)}</div>`;
-      return `<div class="list">${items.map(t => `
-        <article class="transaction">
-          <div class="txmain"><div class="txdesc">${escapeHTML(t.description)}</div>
-            <div class="txmeta">${escapeHTML(t.date)} · ${escapeHTML(t.category)}${t.payment ? ` · ${escapeHTML(t.payment)}` : ""}${t.notes ? ` · ${escapeHTML(t.notes)}` : ""}</div></div>
-          <div class="txamount ${t.type === "income" ? "positive" : ""}">${t.type === "income" ? "+" : "−"}${money(t.amount)}</div>
-          <div class="txactions"><button class="secondary" type="button" data-edit="${escapeHTML(t.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHTML(t.id)}">Delete</button></div>
-        </article>`).join("")}</div>`;
+      return `<div class="list">${items.map(t => {
+        const sign = transactionSign(t.type);
+        const amountClass = (t.type === "income" || t.type === "investmentWithdrawal") ? "positive" : (t.type === "expense" ? "" : "muted");
+        const meta = [t.date, transactionTypeLabel(t.type), t.category, t.payment, t.account, t.notes].filter(Boolean).join(" · ");
+        return `<article class="transaction"><div class="txmain"><div class="txdesc">${escapeHTML(t.description)}</div><div class="txmeta">${escapeHTML(meta)}</div></div>
+          <div class="txamount ${amountClass}">${sign}${money(t.amount)}</div>
+          <div class="txactions"><button class="secondary" type="button" data-edit="${escapeHTML(t.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHTML(t.id)}">Delete</button></div></article>`;
+      }).join("")}</div>`;
     }
-
     function renderBudgetEditor(items) {
       const by = categoryTotals(items);
       $("budgetEditor").innerHTML = CATEGORIES.map(category => `
@@ -424,28 +521,72 @@
           <input id="budget-${escapeHTML(category)}" type="number" min="0" step="100" inputmode="decimal" data-budget="${escapeHTML(category)}" placeholder="Monthly limit ₹" value="${Number(state.budgets[category]) || ""}"></div>
           <div class="budgetstatus">${by[category] ? `${money(by[category])} spent this month` : "No spending this month"}</div></div>`).join("");
     }
-
     function bindTransactionActions() {
       document.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deleteTransaction(button.dataset.delete)));
       document.querySelectorAll("[data-edit]").forEach(button => button.addEventListener("click", () => editTransaction(button.dataset.edit)));
     }
     function deleteTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
-      if (!tx || !confirm(`Delete this ${tx.type} transaction: ${tx.description}?`)) return;
+      if (!tx || !confirm(`Delete this ${transactionTypeLabel(tx.type).toLowerCase()}: ${tx.description}?`)) return;
       state.transactions = state.transactions.filter(t => t.id !== id);
       save();
+    }
+    function buildSelectOptions(select, values, selected) {
+      select.innerHTML = "";
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value; option.textContent = value; select.appendChild(option);
+      });
+      if (selected && !values.includes(selected)) {
+        const option = document.createElement("option"); option.value = selected; option.textContent = selected; select.appendChild(option);
+      }
+      if (selected) select.value = selected;
+    }
+    function updateFormFields(preferredCategory, preferredPayment) {
+      const type = $("type").value;
+      const categoryOptions = categoryOptionsForType(type);
+      $("categoryWrap").classList.toggle("hidden", type === "cardPayment");
+      $("categoryLabel").textContent = type === "income" ? "Income source" : ((type === "investment" || type === "investmentWithdrawal") ? "Investment instrument" : "Expense category");
+      buildSelectOptions($("category"), categoryOptions, preferredCategory || categoryOptions[0]);
+      let paymentOptions;
+      if (type === "cardPayment") paymentOptions = ["Bank transfer", "UPI", "Debit Card", "Other", "Not specified"];
+      else if (type === "investment" || type === "investmentWithdrawal") paymentOptions = ["Bank transfer", "Auto-debit", "UPI", "Debit Card", "Other", "Not specified"];
+      else if (type === "income") paymentOptions = ["Bank transfer", "UPI", "Cash", "Other", "Not specified"];
+      else paymentOptions = ["UPI", "Cash", "Credit Card", "Debit Card", "Bank transfer", "Other", "Not specified"];
+      buildSelectOptions($("payment"), paymentOptions, preferredPayment || (type === "cardPayment" ? "Bank transfer" : paymentOptions[0]));
+      $("paymentLabel").textContent = type === "cardPayment" ? "How did you pay the bill?" : "Payment method";
+      $("descriptionLabel").textContent = type === "income" ? "Description / Income from" : (type === "cardPayment" ? "Description" : "Description / Details");
+      $("description").placeholder = type === "investment" ? "e.g. monthly PPF contribution" : type === "investmentWithdrawal" ? "e.g. FD maturity proceeds" : type === "cardPayment" ? "e.g. November card bill" : type === "income" ? "e.g. monthly salary" : "e.g. groceries, rent";
+      refreshAccountField();
+    }
+    function refreshAccountField() {
+      const type = $("type").value;
+      const isCreditCardExpense = type === "expense" && $("payment").value === "Credit Card";
+      const show = type === "investment" || type === "investmentWithdrawal" || type === "cardPayment" || isCreditCardExpense;
+      $("accountWrap").classList.toggle("hidden", !show);
+      if (type === "cardPayment" || isCreditCardExpense) {
+        $("accountLabel").textContent = type === "cardPayment" ? "Credit card being paid" : "Credit card used";
+        $("account").placeholder = "e.g. SBI Cashback";
+        $("accountHelp").textContent = "Use the same card name for purchases and bill payments to compare them.";
+      } else {
+        $("accountLabel").textContent = "Bank / institution / account (optional)";
+        $("account").placeholder = "e.g. SBI, HDFC Bank, PPF account";
+        $("accountHelp").textContent = "Optional; use a consistent name to group entries by institution or account.";
+      }
     }
     function editTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
       editingId = id;
       $("type").value = tx.type;
+      updateFormFields(tx.category, tx.payment);
       $("date").value = tx.date;
-      $("category").value = tx.category;
       $("description").value = tx.description;
       $("amount").value = tx.amount;
-      $("payment").value = tx.payment;
+      $("payment").value = tx.payment || "Not specified";
+      $("account").value = tx.account || "";
       $("notes").value = tx.notes;
+      refreshAccountField();
       $("formTitle").textContent = "Edit transaction";
       $("saveTxBtn").textContent = "Update transaction";
       $("cancelEditBtn").classList.remove("hidden");
@@ -454,6 +595,9 @@
     function resetTransactionForm() {
       editingId = null;
       $("txForm").reset();
+      $("type").value = "expense";
+      updateFormFields();
+      $("account").value = "";
       $("date").value = localISODate();
       $("formTitle").textContent = "Add transaction";
       $("saveTxBtn").textContent = "Save transaction";
@@ -465,7 +609,6 @@
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
     function downloadFile(name, blob) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
@@ -474,16 +617,15 @@
     }
     function csvCell(value) { return `"${String(value ?? "").replace(/"/g, '""')}"`; }
     function exportCSV() {
-      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Notes"];
-      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.notes]);
+      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Account", "Notes"];
+      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.account, t.notes]);
       const csv = [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
-      downloadFile("expense_tracker_transactions.csv", new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+      downloadFile("personal_finance_transactions.csv", new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     }
     function exportJSON() {
       const payload = { app: "Personal Finance Tracker", version: APP_VERSION, exportedAt: new Date().toISOString(), ...state };
-      downloadFile("expense_tracker_backup.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      downloadFile("personal_finance_backup.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     }
-
     function parseCSV(text) {
       const rows = []; let row = []; let field = ""; let quoted = false;
       for (let i = 0; i < text.length; i++) {
@@ -511,20 +653,19 @@
       const headers = rows[headerIndex].map(csvHeaderKey);
       const findColumn = (...names) => headers.findIndex(h => names.includes(h));
       const indexes = {
-        date: findColumn("date", "transactiondate"), category: findColumn("category", "expensecategory"),
-        description: findColumn("description", "descriptionspenton", "spenton"),
-        amount: findColumn("amount", "amountinr"), notes: findColumn("notes"),
-        type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod")
+        date: findColumn("date", "transactiondate"), category: findColumn("category", "expensecategory", "instrument"),
+        description: findColumn("description", "descriptionspenton", "spenton"), amount: findColumn("amount", "amountinr"),
+        notes: findColumn("notes"), type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
+        account: findColumn("account", "card", "institution", "accountcard")
       };
       const incoming = [];
       for (const row of rows.slice(headerIndex + 1)) {
         if (!row.some(cell => String(cell ?? "").trim())) continue;
         const raw = {
-          date: row[indexes.date], category: row[indexes.category],
-          description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
+          date: row[indexes.date], category: row[indexes.category], description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
           amount: row[indexes.amount], notes: indexes.notes >= 0 ? row[indexes.notes] : "",
           type: indexes.type >= 0 ? String(row[indexes.type] || "expense").toLowerCase() : "expense",
-          payment: indexes.payment >= 0 ? row[indexes.payment] : ""
+          payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : ""
         };
         const tx = normalizeTransaction(raw);
         if (tx) incoming.push(tx);
@@ -532,7 +673,6 @@
       if (!incoming.length) throw new Error("No valid transactions were found in the CSV.");
       return incoming;
     }
-
     const SHEETJS_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
     let sheetJsLoadPromise = null;
     function loadSheetJS() {
@@ -540,55 +680,40 @@
       if (!sheetJsLoadPromise) {
         sheetJsLoadPromise = new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = SHEETJS_URL;
-          script.async = true;
-          script.referrerPolicy = "no-referrer";
+          script.src = SHEETJS_URL; script.async = true; script.referrerPolicy = "no-referrer";
           script.onload = () => {
             if (window.XLSX && typeof window.XLSX.read === "function") resolve(window.XLSX);
             else reject(new Error("The Excel-reading library loaded but was not available. Please refresh and try again."));
           };
-          script.onerror = () => {
-            sheetJsLoadPromise = null;
-            reject(new Error("Could not load the Excel-reading library. Connect to the internet, refresh the app, and try again. JSON and CSV imports are still available."));
-          };
+          script.onerror = () => { sheetJsLoadPromise = null; reject(new Error("Could not load the Excel-reading library. Connect to the internet, refresh, and try again. JSON and CSV imports are still available.")); };
           document.head.appendChild(script);
         });
       }
       return sheetJsLoadPromise;
     }
-    function excelHeaderKey(value) {
-      return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
-    }
+    function excelHeaderKey(value) { return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, ""); }
     function importExcelWorkbook(workbook, XLSX) {
       const dateHeaders = ["date", "transactiondate"];
-      const categoryHeaders = ["category", "expensecategory"];
+      const categoryHeaders = ["category", "expensecategory", "instrument"];
       const amountHeaders = ["amount", "amountinr", "value"];
       for (const sheetName of workbook.SheetNames || []) {
         const worksheet = workbook.Sheets[sheetName];
         if (!worksheet) continue;
         const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: "", blankrows: false });
-        let headerIndex = -1;
-        let headers = [];
+        let headerIndex = -1; let headers = [];
         for (let i = 0; i < Math.min(rows.length, 30); i++) {
           const candidate = rows[i].map(excelHeaderKey);
-          if (dateHeaders.some(h => candidate.includes(h)) &&
-              categoryHeaders.some(h => candidate.includes(h)) &&
-              amountHeaders.some(h => candidate.includes(h))) {
-            headerIndex = i;
-            headers = candidate;
-            break;
+          if (dateHeaders.some(h => candidate.includes(h)) && categoryHeaders.some(h => candidate.includes(h)) && amountHeaders.some(h => candidate.includes(h))) {
+            headerIndex = i; headers = candidate; break;
           }
         }
         if (headerIndex < 0) continue;
         const findColumn = (...names) => headers.findIndex(h => names.includes(h));
         const indexes = {
-          date: findColumn(...dateHeaders),
-          category: findColumn(...categoryHeaders),
-          amount: findColumn(...amountHeaders),
-          description: findColumn("description", "descriptionspenton", "spenton"),
-          notes: findColumn("notes"),
-          type: findColumn("type", "transactiontype"),
-          payment: findColumn("payment", "paymentmethod")
+          date: findColumn(...dateHeaders), category: findColumn(...categoryHeaders), amount: findColumn(...amountHeaders),
+          description: findColumn("description", "descriptionspenton", "spenton"), notes: findColumn("notes"),
+          type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
+          account: findColumn("account", "card", "institution", "accountcard")
         };
         const incoming = [];
         for (const row of rows.slice(headerIndex + 1)) {
@@ -598,20 +723,23 @@
             description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
             notes: indexes.notes >= 0 ? row[indexes.notes] : "",
             type: indexes.type >= 0 ? String(row[indexes.type] || "expense").trim().toLowerCase() : "expense",
-            payment: indexes.payment >= 0 ? row[indexes.payment] : ""
+            payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : ""
           };
           const tx = normalizeTransaction(raw);
           if (tx) incoming.push(tx);
         }
         if (incoming.length) return { transactions: incoming, sheetName };
       }
-      throw new Error("Could not find a worksheet containing Date, Category and Amount columns with valid transaction rows. The app looks through workbook sheets for a transaction table.");
+      throw new Error("Could not find a worksheet containing Date, Category and Amount columns with valid transaction rows.");
+    }
+    function transactionDedupKey(tx) {
+      return [tx.date, tx.type, tx.category, tx.description, tx.amount, tx.payment, tx.account, tx.notes].join("|");
     }
     function addImportedTransactions(incoming, sourceLabel) {
-      const existing = new Set(state.transactions.map(t => `${t.date}|${t.type}|${t.category}|${t.description}|${t.amount}|${t.notes}`));
+      const existing = new Set(state.transactions.map(transactionDedupKey));
       let added = 0;
       incoming.forEach(tx => {
-        const key = `${tx.date}|${tx.type}|${tx.category}|${tx.description}|${tx.amount}|${tx.notes}`;
+        const key = transactionDedupKey(tx);
         if (!existing.has(key)) { state.transactions.push(tx); existing.add(key); added++; }
       });
       save();
@@ -621,14 +749,10 @@
     async function importFile(file) {
       const filename = file.name.toLowerCase();
       if (filename.endsWith(".json") || file.type.includes("json")) {
-        const textContent = await file.text();
-        const imported = JSON.parse(textContent);
-        if (!imported || !Array.isArray(imported.transactions)) throw new Error("This JSON file is not a valid expense tracker backup.");
-        if (!confirm("Import this JSON backup? It will replace the current app data.")) return;
-        state = {
-          transactions: imported.transactions.map(normalizeTransaction).filter(Boolean),
-          budgets: imported.budgets && typeof imported.budgets === "object" ? imported.budgets : {}
-        };
+        const imported = JSON.parse(await file.text());
+        if (!imported || !Array.isArray(imported.transactions)) throw new Error("This JSON file is not a valid finance tracker backup.");
+        if (!confirm("Restore this JSON backup? It will replace the current app data.")) return;
+        state = { transactions: imported.transactions.map(normalizeTransaction).filter(Boolean), budgets: imported.budgets && typeof imported.budgets === "object" ? imported.budgets : {} };
         save(); showImportStatus(`Backup restored: ${state.transactions.length} transactions imported.`); return;
       }
       const isExcel = /\.(xlsx|xls|xlsm|xlsb)$/i.test(filename) || /spreadsheet|excel/.test(file.type);
@@ -636,36 +760,39 @@
         const XLSX = await loadSheetJS();
         const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
         const result = importExcelWorkbook(workbook, XLSX);
-        addImportedTransactions(result.transactions, `Excel sheet “${result.sheetName}”`);
-        return;
+        addImportedTransactions(result.transactions, `Excel sheet “${result.sheetName}”`); return;
       }
-      const incoming = importCSV(await file.text());
-      addImportedTransactions(incoming, "CSV file");
+      addImportedTransactions(importCSV(await file.text()), "CSV file");
     }
     function showImportStatus(message) {
       $("importStatus").textContent = message;
       $("importStatus").classList.remove("hidden");
     }
 
-    // Set defaults and populate the workbook's category list.
+    // Initialise the form and keep the existing localStorage key so v2.1 data is retained.
     $("monthPicker").value = localISODate().slice(0, 7);
     $("date").value = localISODate();
-    CATEGORIES.forEach(category => {
-      const option = document.createElement("option"); option.value = category; option.textContent = category; $("category").appendChild(option);
-    });
-
+    updateFormFields();
+    $("type").addEventListener("change", () => { $("account").value = ""; updateFormFields(); });
+    $("payment").addEventListener("change", refreshAccountField);
     $("monthPicker").addEventListener("change", render);
     $("txForm").addEventListener("submit", event => {
       event.preventDefault();
+      const type = $("type").value;
       const amount = Number($("amount").value);
+      const payment = $("payment").value;
+      const account = $("account").value.trim();
       if (!$("date").value || !Number.isFinite(amount) || amount <= 0 || !$("description").value.trim()) {
         alert("Please enter a valid date, description and amount greater than zero."); return;
       }
+      if ((type === "cardPayment" || (type === "expense" && payment === "Credit Card")) && !account) {
+        alert("Please enter the credit card name. Use the same name for purchases and bill payments."); $("account").focus(); return;
+      }
+      const category = type === "cardPayment" ? CARD_PAYMENT_CATEGORY : $("category").value;
       const tx = {
         id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        type: $("type").value, date: $("date").value, category: $("category").value,
-        description: $("description").value.trim(), amount,
-        payment: $("payment").value, notes: $("notes").value.trim()
+        type, date: $("date").value, category, description: $("description").value.trim(), amount,
+        payment, account, notes: $("notes").value.trim()
       };
       if (editingId) {
         const index = state.transactions.findIndex(t => t.id === editingId);
@@ -696,8 +823,6 @@
       catch (error) { alert(`Import failed: ${error.message || "Please check the file."}`); }
       event.target.value = "";
     });
-
-    // Install prompt for supported browsers.
     window.addEventListener("beforeinstallprompt", event => {
       event.preventDefault(); deferredInstallPrompt = event; $("installBtn").classList.remove("hidden");
     });
@@ -706,8 +831,6 @@
       deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
       deferredInstallPrompt = null; $("installBtn").classList.add("hidden");
     });
-
-    // Ask the browser to check for a newer service worker on each app visit.
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
       window.addEventListener("load", async () => {
         try {
