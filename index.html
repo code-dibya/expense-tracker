@@ -188,8 +188,9 @@
         <div class="actions">
           <button id="exportJSON" type="button">Export full backup</button>
           <button id="exportCSV" class="secondary" type="button">Export CSV</button>
-          <label class="file-button">Import JSON / Excel CSV<input id="importFile" type="file" accept=".json,.csv,application/json,text/csv"></label>
+          <label class="file-button">Import JSON / CSV / Excel<input id="importFile" type="file" accept=".json,.csv,.xlsx,.xls,.xlsm,.xlsb,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
         </div>
+        <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). Excel files are read in this browser; the workbook itself is not uploaded. The Excel-reading library is loaded from the official SheetJS CDN only when you import an Excel file.</p>
         <p class="notice">Your transactions are stored in this browser on this device. They do not automatically sync between your computer and phone. Export JSON backups regularly and keep a copy somewhere safe. Clearing browser data can erase locally stored transactions.</p>
         <p id="importStatus" class="notice success-note hidden" role="status"></p>
         <h3>All transactions</h3>
@@ -206,7 +207,7 @@
       "Entertainment", "Travel", "Education", "Subscriptions", "Other"
     ];
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.0.0";
+    const APP_VERSION = "2.1.0";
     const $ = (id) => document.getElementById(id);
     let state = loadState();
     let editingId = null;
@@ -504,20 +505,20 @@
       const rows = parseCSV(text.replace(/^\uFEFF/, ""));
       const headerIndex = rows.findIndex(row => {
         const names = row.map(csvHeaderKey);
-        return names.includes("date") && names.includes("category") && names.some(n => n === "amount" || n === "amount₹");
+        return names.includes("date") && names.includes("category") && names.some(n => ["amount", "amountinr"].includes(n));
       });
       if (headerIndex < 0) throw new Error("Could not find Date, Category and Amount column headers in this CSV.");
       const headers = rows[headerIndex].map(csvHeaderKey);
       const findColumn = (...names) => headers.findIndex(h => names.includes(h));
       const indexes = {
-        date: findColumn("date"), category: findColumn("category"),
+        date: findColumn("date", "transactiondate"), category: findColumn("category", "expensecategory"),
         description: findColumn("description", "descriptionspenton", "spenton"),
-        amount: findColumn("amount", "amount₹"), notes: findColumn("notes"),
-        type: findColumn("type"), payment: findColumn("payment", "paymentmethod")
+        amount: findColumn("amount", "amountinr"), notes: findColumn("notes"),
+        type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod")
       };
       const incoming = [];
       for (const row of rows.slice(headerIndex + 1)) {
-        if (!row.some(cell => String(cell || "").trim())) continue;
+        if (!row.some(cell => String(cell ?? "").trim())) continue;
         const raw = {
           date: row[indexes.date], category: row[indexes.category],
           description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
@@ -531,9 +532,96 @@
       if (!incoming.length) throw new Error("No valid transactions were found in the CSV.");
       return incoming;
     }
+
+    const SHEETJS_URL = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+    let sheetJsLoadPromise = null;
+    function loadSheetJS() {
+      if (window.XLSX && typeof window.XLSX.read === "function") return Promise.resolve(window.XLSX);
+      if (!sheetJsLoadPromise) {
+        sheetJsLoadPromise = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = SHEETJS_URL;
+          script.async = true;
+          script.referrerPolicy = "no-referrer";
+          script.onload = () => {
+            if (window.XLSX && typeof window.XLSX.read === "function") resolve(window.XLSX);
+            else reject(new Error("The Excel-reading library loaded but was not available. Please refresh and try again."));
+          };
+          script.onerror = () => {
+            sheetJsLoadPromise = null;
+            reject(new Error("Could not load the Excel-reading library. Connect to the internet, refresh the app, and try again. JSON and CSV imports are still available."));
+          };
+          document.head.appendChild(script);
+        });
+      }
+      return sheetJsLoadPromise;
+    }
+    function excelHeaderKey(value) {
+      return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+    }
+    function importExcelWorkbook(workbook, XLSX) {
+      const dateHeaders = ["date", "transactiondate"];
+      const categoryHeaders = ["category", "expensecategory"];
+      const amountHeaders = ["amount", "amountinr", "value"];
+      for (const sheetName of workbook.SheetNames || []) {
+        const worksheet = workbook.Sheets[sheetName];
+        if (!worksheet) continue;
+        const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true, defval: "", blankrows: false });
+        let headerIndex = -1;
+        let headers = [];
+        for (let i = 0; i < Math.min(rows.length, 30); i++) {
+          const candidate = rows[i].map(excelHeaderKey);
+          if (dateHeaders.some(h => candidate.includes(h)) &&
+              categoryHeaders.some(h => candidate.includes(h)) &&
+              amountHeaders.some(h => candidate.includes(h))) {
+            headerIndex = i;
+            headers = candidate;
+            break;
+          }
+        }
+        if (headerIndex < 0) continue;
+        const findColumn = (...names) => headers.findIndex(h => names.includes(h));
+        const indexes = {
+          date: findColumn(...dateHeaders),
+          category: findColumn(...categoryHeaders),
+          amount: findColumn(...amountHeaders),
+          description: findColumn("description", "descriptionspenton", "spenton"),
+          notes: findColumn("notes"),
+          type: findColumn("type", "transactiontype"),
+          payment: findColumn("payment", "paymentmethod")
+        };
+        const incoming = [];
+        for (const row of rows.slice(headerIndex + 1)) {
+          if (!row.some(cell => String(cell ?? "").trim())) continue;
+          const raw = {
+            date: row[indexes.date], category: row[indexes.category], amount: row[indexes.amount],
+            description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
+            notes: indexes.notes >= 0 ? row[indexes.notes] : "",
+            type: indexes.type >= 0 ? String(row[indexes.type] || "expense").trim().toLowerCase() : "expense",
+            payment: indexes.payment >= 0 ? row[indexes.payment] : ""
+          };
+          const tx = normalizeTransaction(raw);
+          if (tx) incoming.push(tx);
+        }
+        if (incoming.length) return { transactions: incoming, sheetName };
+      }
+      throw new Error("Could not find a worksheet containing Date, Category and Amount columns with valid transaction rows. The app looks through workbook sheets for a transaction table.");
+    }
+    function addImportedTransactions(incoming, sourceLabel) {
+      const existing = new Set(state.transactions.map(t => `${t.date}|${t.type}|${t.category}|${t.description}|${t.amount}|${t.notes}`));
+      let added = 0;
+      incoming.forEach(tx => {
+        const key = `${tx.date}|${tx.type}|${tx.category}|${tx.description}|${tx.amount}|${tx.notes}`;
+        if (!existing.has(key)) { state.transactions.push(tx); existing.add(key); added++; }
+      });
+      save();
+      const duplicates = incoming.length - added;
+      showImportStatus(`${added} transaction${added === 1 ? "" : "s"} imported from ${sourceLabel}${duplicates ? `; ${duplicates} duplicate${duplicates === 1 ? "" : "s"} skipped` : ""}.`);
+    }
     async function importFile(file) {
-      const textContent = await file.text();
-      if (file.name.toLowerCase().endsWith(".json") || file.type.includes("json")) {
+      const filename = file.name.toLowerCase();
+      if (filename.endsWith(".json") || file.type.includes("json")) {
+        const textContent = await file.text();
         const imported = JSON.parse(textContent);
         if (!imported || !Array.isArray(imported.transactions)) throw new Error("This JSON file is not a valid expense tracker backup.");
         if (!confirm("Import this JSON backup? It will replace the current app data.")) return;
@@ -543,15 +631,16 @@
         };
         save(); showImportStatus(`Backup restored: ${state.transactions.length} transactions imported.`); return;
       }
-      const incoming = importCSV(textContent);
-      const existing = new Set(state.transactions.map(t => `${t.date}|${t.type}|${t.category}|${t.description}|${t.amount}|${t.notes}`));
-      let added = 0;
-      incoming.forEach(tx => {
-        const key = `${tx.date}|${tx.type}|${tx.category}|${tx.description}|${tx.amount}|${tx.notes}`;
-        if (!existing.has(key)) { state.transactions.push(tx); existing.add(key); added++; }
-      });
-      save();
-      showImportStatus(`${added} transaction${added === 1 ? "" : "s"} imported${incoming.length > added ? `; ${incoming.length - added} duplicate${incoming.length - added === 1 ? "" : "s"} skipped` : ""}.`);
+      const isExcel = /\.(xlsx|xls|xlsm|xlsb)$/i.test(filename) || /spreadsheet|excel/.test(file.type);
+      if (isExcel) {
+        const XLSX = await loadSheetJS();
+        const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+        const result = importExcelWorkbook(workbook, XLSX);
+        addImportedTransactions(result.transactions, `Excel sheet “${result.sheetName}”`);
+        return;
+      }
+      const incoming = importCSV(await file.text());
+      addImportedTransactions(incoming, "CSV file");
     }
     function showImportStatus(message) {
       $("importStatus").textContent = message;
