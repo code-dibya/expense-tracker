@@ -191,7 +191,8 @@
           <div><label for="description" id="descriptionLabel">Description / Spent on</label><input id="description" placeholder="e.g. groceries, rent" maxlength="120" required></div>
           <div><label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
           <div><label for="payment" id="paymentLabel">Payment method</label><select id="payment"></select></div>
-          <div id="accountWrap" class="hidden"><label for="account" id="accountLabel">Account / card</label><input id="account" list="accountSuggestions" maxlength="100" placeholder="e.g. bank, institution or card"><datalist id="accountSuggestions"><option value="SBI Cashback"></option><option value="ICICI Coral RuPay"></option></datalist><div class="sub" id="accountHelp"></div></div>
+          <div id="accountWrap" class="hidden"><label for="account" id="accountLabel">Account / card</label><input id="account" maxlength="100" placeholder="Enter a name"><datalist id="cardSuggestions"></datalist><div class="sub" id="accountHelp"></div></div>
+          <div id="billPeriodWrap" class="hidden"><label for="billPeriod">Statement month being settled</label><input id="billPeriod" type="month"><div class="sub">Choose the statement month this payment covers. This can differ from the date you paid the bill.</div></div>
           <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Optional details" maxlength="500"></textarea></div>
           <button class="full" id="saveTxBtn" type="submit">Save transaction</button>
           <button class="full secondary hidden" id="cancelEditBtn" type="button">Cancel editing</button>
@@ -215,7 +216,7 @@
           <button id="exportCSV" class="secondary" type="button">Export CSV</button>
           <label class="file-button">Import JSON / CSV / Excel<input id="importFile" type="file" accept=".json,.csv,.xlsx,.xls,.xlsm,.xlsb,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
         </div>
-        <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). New exports include transaction type and account/card fields. Older backups remain supported. Excel files are read in this browser; the workbook itself is not uploaded.</p>
+        <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). New exports include transaction type, account/card and statement month fields. Older backups remain supported. Excel files are read in this browser; the workbook itself is not uploaded.</p>
         <p class="notice">Your transactions are stored in this browser on this device. They do not automatically sync between your computer and phone. Export JSON backups regularly and keep a copy somewhere safe. Clearing browser data can erase locally stored transactions. This update keeps your existing local transactions and budgets in place.</p>
         <p id="importStatus" class="notice success-note hidden" role="status"></p>
         <h3>All transactions</h3>
@@ -238,7 +239,7 @@
     ];
     const CARD_PAYMENT_CATEGORY = "Credit Card Payment";
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.2.0";
+    const APP_VERSION = "2.2.2";
     const $ = (id) => document.getElementById(id);
     let state = loadState();
     let editingId = null;
@@ -263,6 +264,12 @@
       return `${y}-${m}-${d}`;
     }
     function monthKey(date) { return String(date || "").slice(0, 7); }
+    function normalizeMonth(value) {
+      const raw = String(value || "").trim();
+      if (/^\d{4}-\d{2}$/.test(raw)) { const m = Number(raw.slice(5, 7)); return m >= 1 && m <= 12 ? raw : ""; }
+      const date = normalizeDate(raw);
+      return date ? date.slice(0, 7) : "";
+    }
     function monthLabel(key, options = { month: "long", year: "numeric" }) {
       if (!/^\d{4}-\d{2}$/.test(key)) return key || "Unknown month";
       const [year, month] = key.split("-").map(Number);
@@ -321,6 +328,7 @@
         type, date, category, description, amount,
         payment: String(t.payment || t.Payment || t.paymentMethod || ""),
         account: String(t.account || t.Account || t.card || t.Card || t.institution || t.Institution || ""),
+        billPeriod: normalizeMonth(t.billPeriod || t.bill_period || t.statementMonth || t.statement_month || t["Statement month"] || ""),
         notes: String(t.notes || t.Notes || "")
       };
     }
@@ -363,6 +371,36 @@
         result[key] = (result[key] || 0) + Number(t.amount);
       });
       return result;
+    }
+    function cleanAccountName(value) {
+      return String(value || "").trim().replace(/\\s+/g, " ");
+    }
+    function isCardTransaction(t) {
+      return t && (t.type === "cardPayment" || (t.type === "expense" && /credit\\s*card/i.test(t.payment || "")));
+    }
+    function canonicalCardName(value) {
+      const cleaned = cleanAccountName(value);
+      if (!cleaned) return "";
+      const key = cleaned.toLocaleLowerCase();
+      const existing = state.transactions.find(t =>
+        isCardTransaction(t) && cleanAccountName(t.account).toLocaleLowerCase() === key
+      );
+      return existing ? cleanAccountName(existing.account) : cleaned;
+    }
+    function refreshCardSuggestions() {
+      const list = $("cardSuggestions");
+      if (!list) return;
+      const names = new Map();
+      state.transactions.filter(isCardTransaction).forEach(t => {
+        const name = cleanAccountName(t.account);
+        if (name && !names.has(name.toLocaleLowerCase())) names.set(name.toLocaleLowerCase(), name);
+      });
+      list.innerHTML = "";
+      [...names.values()].sort((a, b) => a.localeCompare(b)).forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        list.appendChild(option);
+      });
     }
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -410,6 +448,7 @@
       renderInvestmentSummary(items);
       renderCardSummary(items);
       renderMonthlySummary(key);
+      refreshCardSuggestions();
       const recent = items.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 8);
       $("recent").innerHTML = renderTransactionList(recent, "No transactions recorded for this month.");
       renderBudgetEditor(items);
@@ -485,15 +524,27 @@
     }
     function renderCardSummary(items) {
       const isCardPurchase = t => t.type === "expense" && /credit\s*card/i.test(t.payment || "");
-      const purchases = groupTotals(items, isCardPurchase, t => t.account || "Card not specified");
-      const payments = groupTotals(items, t => t.type === "cardPayment", t => t.account || "Card not specified");
+      const purchases = {};
+      const payments = {};
+      const addCardTotal = (target, tx) => {
+        const card = canonicalCardName(tx.account) || "Card not specified";
+        target[card] = (target[card] || 0) + Number(tx.amount);
+      };
+      items.filter(isCardPurchase).forEach(tx => addCardTotal(purchases, tx));
+      items.filter(t => t.type === "cardPayment").forEach(tx => addCardTotal(payments, tx));
       const cards = [...new Set([...Object.keys(purchases), ...Object.keys(payments)])].sort((a, b) => a.localeCompare(b));
       if (!cards.length) {
         $("cardSummary").innerHTML = '<div class="empty">No credit card purchases or bill payments recorded for this month.</div>';
         return;
       }
-      const rows = cards.map(card => `<tr><td>${escapeHTML(card)}</td><td class="num">${money(purchases[card] || 0)}</td><td class="num">${money(payments[card] || 0)}</td></tr>`).join("");
-      $("cardSummary").innerHTML = `<table><thead><tr><th>Card</th><th class="num">Purchases</th><th class="num">Bills paid</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="num">${money(sumBy(items, isCardPurchase))}</td><td class="num">${money(total(items, "cardPayment"))}</td></tr></tfoot></table>`;
+      const rows = cards.map(card => {
+        const cardPayments = items.filter(t => t.type === "cardPayment" && (canonicalCardName(t.account) || "Card not specified") === card);
+        const settlementDetails = cardPayments.length
+          ? cardPayments.map(t => `${escapeHTML(t.billPeriod ? monthLabel(t.billPeriod) : "Statement month not specified")}: ${money(t.amount)}${t.billPeriod && t.date.slice(0,7) !== t.billPeriod ? ` <span class="muted">(paid ${escapeHTML(monthLabel(t.date.slice(0,7)))})</span>` : ""}`).join("<br>")
+          : "—";
+        return `<tr><td>${escapeHTML(card)}</td><td class="num">${money(purchases[card] || 0)}</td><td class="num">${money(payments[card] || 0)}</td><td>${settlementDetails}</td></tr>`;
+      }).join("");
+      $("cardSummary").innerHTML = `<table><thead><tr><th>Card</th><th class="num">Purchases</th><th class="num">Bills paid</th><th>Statement settled (payment month)</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="num">${money(sumBy(items, isCardPurchase))}</td><td class="num">${money(total(items, "cardPayment"))}</td><td>—</td></tr></tfoot></table>`;
     }
     function renderMonthlySummary(key) {
       const months = getLast12Months(key).slice().reverse();
@@ -508,7 +559,7 @@
       return `<div class="list">${items.map(t => {
         const sign = transactionSign(t.type);
         const amountClass = (t.type === "income" || t.type === "investmentWithdrawal") ? "positive" : (t.type === "expense" ? "" : "muted");
-        const meta = [t.date, transactionTypeLabel(t.type), t.category, t.payment, t.account, t.notes].filter(Boolean).join(" · ");
+        const meta = [t.date, transactionTypeLabel(t.type), t.category, t.payment, t.account, t.type === "cardPayment" && t.billPeriod ? `Statement: ${monthLabel(t.billPeriod)}` : "", t.notes].filter(Boolean).join(" · ");
         return `<article class="transaction"><div class="txmain"><div class="txdesc">${escapeHTML(t.description)}</div><div class="txmeta">${escapeHTML(meta)}</div></div>
           <div class="txamount ${amountClass}">${sign}${money(t.amount)}</div>
           <div class="txactions"><button class="secondary" type="button" data-edit="${escapeHTML(t.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHTML(t.id)}">Delete</button></div></article>`;
@@ -544,6 +595,7 @@
     }
     function updateFormFields(preferredCategory, preferredPayment) {
       const type = $("type").value;
+      $("billPeriodWrap").classList.toggle("hidden", type !== "cardPayment");
       const categoryOptions = categoryOptionsForType(type);
       $("categoryWrap").classList.toggle("hidden", type === "cardPayment");
       $("categoryLabel").textContent = type === "income" ? "Income source" : ((type === "investment" || type === "investmentWithdrawal") ? "Investment instrument" : "Expense category");
@@ -566,11 +618,13 @@
       $("accountWrap").classList.toggle("hidden", !show);
       if (type === "cardPayment" || isCreditCardExpense) {
         $("accountLabel").textContent = type === "cardPayment" ? "Credit card being paid" : "Credit card used";
-        $("account").placeholder = "e.g. SBI Cashback";
-        $("accountHelp").textContent = "Use the same card name for purchases and bill payments to compare them.";
+        $("account").setAttribute("list", "cardSuggestions");
+        $("account").placeholder = "Enter a card name";
+        $("accountHelp").textContent = "Enter any name the first time. Later entries will suggest names you have used; use the same name for purchases and bill payments.";
       } else {
+        $("account").removeAttribute("list");
         $("accountLabel").textContent = "Bank / institution / account (optional)";
-        $("account").placeholder = "e.g. SBI, HDFC Bank, PPF account";
+        $("account").placeholder = "e.g. bank, institution or account name";
         $("accountHelp").textContent = "Optional; use a consistent name to group entries by institution or account.";
       }
     }
@@ -581,6 +635,7 @@
       $("type").value = tx.type;
       updateFormFields(tx.category, tx.payment);
       $("date").value = tx.date;
+      $("billPeriod").value = tx.billPeriod || "";
       $("description").value = tx.description;
       $("amount").value = tx.amount;
       $("payment").value = tx.payment || "Not specified";
@@ -598,6 +653,7 @@
       $("type").value = "expense";
       updateFormFields();
       $("account").value = "";
+      $("billPeriod").value = "";
       $("date").value = localISODate();
       $("formTitle").textContent = "Add transaction";
       $("saveTxBtn").textContent = "Save transaction";
@@ -617,8 +673,8 @@
     }
     function csvCell(value) { return `"${String(value ?? "").replace(/"/g, '""')}"`; }
     function exportCSV() {
-      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Account", "Notes"];
-      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.account, t.notes]);
+      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Account", "Statement month", "Notes"];
+      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.account, t.billPeriod || "", t.notes]);
       const csv = [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
       downloadFile("personal_finance_transactions.csv", new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     }
@@ -656,7 +712,7 @@
         date: findColumn("date", "transactiondate"), category: findColumn("category", "expensecategory", "instrument"),
         description: findColumn("description", "descriptionspenton", "spenton"), amount: findColumn("amount", "amountinr"),
         notes: findColumn("notes"), type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
-        account: findColumn("account", "card", "institution", "accountcard")
+        account: findColumn("account", "card", "institution", "accountcard"), billPeriod: findColumn("statementmonth", "billperiod", "settlementperiod", "statementperiod")
       };
       const incoming = [];
       for (const row of rows.slice(headerIndex + 1)) {
@@ -665,7 +721,8 @@
           date: row[indexes.date], category: row[indexes.category], description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
           amount: row[indexes.amount], notes: indexes.notes >= 0 ? row[indexes.notes] : "",
           type: indexes.type >= 0 ? String(row[indexes.type] || "expense").toLowerCase() : "expense",
-          payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : ""
+          payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : "",
+          billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : ""
         };
         const tx = normalizeTransaction(raw);
         if (tx) incoming.push(tx);
@@ -713,7 +770,8 @@
           date: findColumn(...dateHeaders), category: findColumn(...categoryHeaders), amount: findColumn(...amountHeaders),
           description: findColumn("description", "descriptionspenton", "spenton"), notes: findColumn("notes"),
           type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
-          account: findColumn("account", "card", "institution", "accountcard")
+          account: findColumn("account", "card", "institution", "accountcard"),
+          billPeriod: findColumn("statementmonth", "billperiod", "settlementperiod", "statementperiod")
         };
         const incoming = [];
         for (const row of rows.slice(headerIndex + 1)) {
@@ -723,7 +781,8 @@
             description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
             notes: indexes.notes >= 0 ? row[indexes.notes] : "",
             type: indexes.type >= 0 ? String(row[indexes.type] || "expense").trim().toLowerCase() : "expense",
-            payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : ""
+            payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : "",
+            billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : ""
           };
           const tx = normalizeTransaction(raw);
           if (tx) incoming.push(tx);
@@ -733,7 +792,7 @@
       throw new Error("Could not find a worksheet containing Date, Category and Amount columns with valid transaction rows.");
     }
     function transactionDedupKey(tx) {
-      return [tx.date, tx.type, tx.category, tx.description, tx.amount, tx.payment, tx.account, tx.notes].join("|");
+      return [tx.date, tx.type, tx.category, tx.description, tx.amount, tx.payment, tx.account, tx.billPeriod || "", tx.notes].join("|");
     }
     function addImportedTransactions(incoming, sourceLabel) {
       const existing = new Set(state.transactions.map(transactionDedupKey));
@@ -769,7 +828,7 @@
       $("importStatus").classList.remove("hidden");
     }
 
-    // Initialise the form and keep the existing localStorage key so v2.1 data is retained.
+    // Initialise the form and retain the existing localStorage key so prior data remains available.
     $("monthPicker").value = localISODate().slice(0, 7);
     $("date").value = localISODate();
     updateFormFields();
@@ -781,18 +840,22 @@
       const type = $("type").value;
       const amount = Number($("amount").value);
       const payment = $("payment").value;
-      const account = $("account").value.trim();
+      let account = cleanAccountName($("account").value);
+      const isCardRelated = type === "cardPayment" || (type === "expense" && payment === "Credit Card");
+      if (isCardRelated) account = canonicalCardName(account);
       if (!$("date").value || !Number.isFinite(amount) || amount <= 0 || !$("description").value.trim()) {
         alert("Please enter a valid date, description and amount greater than zero."); return;
       }
       if ((type === "cardPayment" || (type === "expense" && payment === "Credit Card")) && !account) {
         alert("Please enter the credit card name. Use the same name for purchases and bill payments."); $("account").focus(); return;
       }
+      const billPeriod = type === "cardPayment" ? normalizeMonth($("billPeriod").value) : "";
+      if (type === "cardPayment" && !billPeriod) { alert("Please select the statement month this payment settles."); $("billPeriod").focus(); return; }
       const category = type === "cardPayment" ? CARD_PAYMENT_CATEGORY : $("category").value;
       const tx = {
         id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         type, date: $("date").value, category, description: $("description").value.trim(), amount,
-        payment, account, notes: $("notes").value.trim()
+        payment, account, billPeriod, notes: $("notes").value.trim()
       };
       if (editingId) {
         const index = state.transactions.findIndex(t => t.id === editingId);
