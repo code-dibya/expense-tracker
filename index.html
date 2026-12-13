@@ -105,22 +105,28 @@
     .tagline { letter-spacing:.01em; }
     .tabs { padding:5px 2px 12px; }
     .tab { min-width:0; }
-    .category-layout { display:grid;grid-template-columns:minmax(130px, .8fr) minmax(0,1.2fr);gap:14px;align-items:center; }
+    .category-layout { display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,1.2fr);gap:16px;align-items:center; }
     .donut { width:min(190px,100%);aspect-ratio:1;border-radius:50%;margin:auto;position:relative;background:conic-gradient(#e8edf6 0 100%); }
     .donut:after { content:"";position:absolute;inset:25%;border-radius:50%;background:#fff; }
-    .donut-center { position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:.78rem;color:var(--muted); }
-    .donut-center b { color:var(--ink);font-size:1rem; }
-    .legend { display:grid;gap:7px;max-height:210px;overflow:auto; }
-    .legend-row { display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;font-size:.8rem; }
-    .legend-dot { width:9px;height:9px;border-radius:50%; }
+    .donut-center { position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;color:var(--ink); }
+    .donut-center span { font-size:.69rem;font-weight:800;letter-spacing:.025em;text-transform:uppercase;line-height:1.2;color:#34445e; }
+    .donut-center b { color:#111827;font-size:1.12rem;font-weight:850;line-height:1.25;margin-top:4px; }
+    .legend { display:grid;gap:9px;max-height:250px;overflow:auto;min-width:0; }
+    .legend-row { display:grid;grid-template-columns:11px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:.78rem;min-width:0; }
+    .legend-row .legend-name { min-width:0;overflow-wrap:anywhere;line-height:1.25; }
+    .legend-row .legend-value { text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums; }
+    .legend-row .legend-value b { display:block;font-size:.78rem; }
+    .legend-row .legend-value small { display:block;color:var(--muted);font-size:.68rem;margin-top:1px; }
+    .legend-dot { width:10px;height:10px;border-radius:50%;margin-top:2px; }
     .card-activity { display:grid;grid-template-columns:1fr 1fr;gap:9px; }
     .card-activity-item { border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0; }
     .card-activity-item h4 { margin:0 0 7px;font-size:.9rem;overflow-wrap:anywhere; }
     .card-activity-item .metricline { display:flex;justify-content:space-between;gap:8px;font-size:.77rem;margin:4px 0; }
     .card-activity-item .statement { margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:.73rem;color:var(--muted);line-height:1.4; }
-    .fab { position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:#16A34A;color:#fff;box-shadow:0 7px 24px #0b3a2870;border:4px solid #fff;font-size:1.8rem;display:flex;align-items:center;justify-content:center; }
-    .fab-label { position:fixed;z-index:29;left:50%;bottom:calc(5px + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:.62rem;font-weight:800;color:#0D3B66;white-space:nowrap; }
-    body { padding-bottom:calc(105px + env(safe-area-inset-bottom)); }
+    .add-action-row { display:flex;justify-content:center;align-items:center;padding:13px 0 7px; }
+    .fab { position:relative;z-index:1;left:auto;bottom:auto;transform:none;width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:#16A34A;color:#fff;box-shadow:0 5px 15px #0b3a2838;border:4px solid #fff;font-size:2rem;line-height:1;padding:0;display:flex;align-items:center;justify-content:center; }
+    .fab:active { transform:scale(.96); }
+    body { padding-bottom:calc(28px + env(safe-area-inset-bottom)); }
     .creator { text-align:center;color:var(--muted);font-size:.75rem;padding:22px 8px 12px; }
     .health-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
     .health-item { padding:10px;border:1px solid var(--line);border-radius:12px; }
@@ -129,7 +135,7 @@
     .help-box { background:#f5f8fc;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:.78rem;line-height:1.5;margin:10px 0; }
     .category-tools { display:flex;gap:6px;align-items:center;margin-top:5px; }
     .category-tools button { font-size:.72rem;padding:5px 8px; }
-    @media(max-width:520px){ .category-layout{grid-template-columns:1fr;}.donut{width:150px}.legend{grid-template-columns:1fr 1fr;max-height:none}.card-activity{grid-template-columns:1fr}.tabs{padding-bottom:8px}.fab{bottom:calc(12px + env(safe-area-inset-bottom))} }
+    @media(max-width:520px){ .category-layout{grid-template-columns:1fr;gap:14px}.donut{width:158px}.legend{grid-template-columns:1fr;max-height:none}.card-activity{grid-template-columns:1fr}.tabs{padding-bottom:8px}.add-action-row{padding:12px 0 6px} }
 
     @media (min-width: 700px) {
       .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -164,9 +170,9 @@
       <div class="card"><div class="label">Investment contributions</div><div class="value" id="monthlyInvestments">₹0</div><div class="sub">FD, RD, PPF and other investments</div></div>
       <div class="card"><div class="label">Available surplus</div><div class="value" id="availableSurplus">₹0</div><div class="sub">Income + investment withdrawals − expenses − investment contributions</div></div>
     </div>
+    <div class="add-action-row"><button class="fab" id="addExpenseFab" type="button" aria-label="Add expense" title="Add expense">＋</button></div>
     <nav class="tabs" aria-label="App sections">
       <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
-      <button class="tab" data-tab="add" type="button">Add transaction</button>
       <button class="tab" data-tab="budgets" type="button">Budgets</button>
       <button class="tab" data-tab="history" type="button">History &amp; backup</button>
     </nav>
@@ -260,8 +266,7 @@
       </div>
     </section>
   </main>
-  <button class="fab" id="addExpenseFab" type="button" aria-label="Add expense">＋</button><div class="fab-label">ADD EXPENSE</div>
-  <footer class="creator">Built by Dibya Mukherjee · BudgetSmart v2.3.1</footer>
+  <footer class="creator">Built by Dibya Mukherjee · BudgetSmart v2.3.2</footer>
   <script>
     "use strict";
     const CATEGORIES = [
@@ -278,7 +283,7 @@
     ];
     const CARD_PAYMENT_CATEGORY = "Credit Card Payment";
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.3.1";
+    const APP_VERSION = "2.3.2";
     const CATEGORY_COLORS = ["#1769aa","#16A34A","#F59E0B","#7c3aed","#0891b2","#db2777","#64748b","#ea580c","#0f766e","#4f46e5","#65a30d","#9333ea","#0284c7","#be123c","#a16207"];
     const $ = (id) => document.getElementById(id);
     let state;
@@ -428,9 +433,9 @@
     function canonicalCardName(value) {
       const cleaned = cleanAccountName(value);
       if (!cleaned) return "";
-      const key = cleaned.toLocaleLowerCase();
+      const key = normalizeCardKey(cleaned);
       const existing = state.transactions.find(t =>
-        isCardTransaction(t) && cleanAccountName(t.account).toLocaleLowerCase() === key
+        isCardTransaction(t) && normalizeCardKey(t.account) === key
       );
       return existing ? cleanAccountName(existing.account) : cleaned;
     }
@@ -440,7 +445,7 @@
       const names = new Map();
       state.transactions.filter(isCardTransaction).forEach(t => {
         const name = cleanAccountName(t.account);
-        if (name && !names.has(name.toLocaleLowerCase())) names.set(name.toLocaleLowerCase(), name);
+        if (name && !names.has(normalizeCardKey(name))) names.set(normalizeCardKey(name), name);
       });
       list.innerHTML = "";
       [...names.values()].sort((a, b) => a.localeCompare(b)).forEach(name => {
@@ -512,8 +517,8 @@
       let angle = 0;
       const stops = ordered.map((x,i)=>{ const a=angle; angle += totalExpenses ? x.amount/totalExpenses*360 : 0; return `${CATEGORY_COLORS[i % CATEGORY_COLORS.length]} ${a}deg ${angle}deg`; });
       const gradient = stops.length ? `conic-gradient(${stops.join(",")})` : "#e8edf6";
-      const legend = ordered.map((x,i)=>`<div class="legend-row"><i class="legend-dot" style="background:${CATEGORY_COLORS[i % CATEGORY_COLORS.length]}"></i><span>${escapeHTML(x.category)}</span><b>${(x.amount/totalExpenses*100).toFixed(1)}%</b></div>`).join("");
-      $("categoryChart").innerHTML = totalExpenses ? `<div class="category-layout"><div class="donut" style="background:${gradient}"><div class="donut-center"><span>Total expenses</span><b>${moneyCompact(totalExpenses)}</b></div></div><div class="legend">${legend}</div></div>` : '<div class="empty">No expenses recorded for this month.</div>';
+      const legend = ordered.map((x,i)=>{const pct=(x.amount/totalExpenses*100);return `<div class="legend-row"><i class="legend-dot" style="background:${CATEGORY_COLORS[i % CATEGORY_COLORS.length]}"></i><span class="legend-name">${escapeHTML(x.category)}</span><span class="legend-value"><b>${moneyCompact(x.amount)}</b><small>${pct.toFixed(1)}%</small></span></div>`;}).join("");
+      $("categoryChart").innerHTML = totalExpenses ? `<div class="category-layout"><div class="donut" role="img" aria-label="Category breakdown of ${escapeHTML(money(totalExpenses))}" style="background:${gradient}"><div class="donut-center"><span>Total expenses</span><b>${moneyCompact(totalExpenses)}</b></div></div><div class="legend">${legend}</div></div>` : '<div class="empty">No expenses recorded for this month.</div>';
       $("categoryTable").innerHTML = ordered.length ? `<div class="sub" style="margin-top:12px">${ordered.slice(0,6).map(x=>`${escapeHTML(x.category)}: ${money(x.amount)}`).join(" · ")}</div>` : "";
     }
     function renderFinancialHealth(v) {
@@ -571,16 +576,36 @@
       const rows = instruments.map(name => `<tr><td>${escapeHTML(name)}</td><td class="num">${money(byContribution[name] || 0)}</td><td class="num">${money(byWithdrawal[name] || 0)}</td><td class="num">${money((byContribution[name] || 0) - (byWithdrawal[name] || 0))}</td></tr>`).join("");
       $("investmentSummary").innerHTML = `<table><thead><tr><th>Instrument</th><th class="num">Contributed</th><th class="num">Investment withdrawals</th><th class="num">Net</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total this month</td><td class="num">${money(contributions)}</td><td class="num">${money(withdrawals)}</td><td class="num">${money(contributions - withdrawals)}</td></tr></tfoot></table>`;
     }
+    function normalizeCardKey(value) {
+      return cleanAccountName(value).normalize("NFKC").toLocaleLowerCase("en-IN").replace(/\s+/g, " ");
+    }
     function renderCardSummary(items) {
       const isCardPurchase = t => t.type === "expense" && /credit\s*card/i.test(t.payment || "");
-      const purchases = {}, payments = {}, rewards = {};
-      const add = (target,tx)=>{ const name=cleanAccountName(tx.account)||"Card not specified"; const key=name.toLocaleLowerCase(); const found=Object.keys(target).find(k=>k.toLocaleLowerCase()===key)||name; target[found]=(target[found]||0)+Number(tx.amount); };
-      items.filter(isCardPurchase).forEach(t=>add(purchases,t));
-      items.filter(t=>t.type==="cardPayment").forEach(t=>add(payments,t));
-      items.filter(t=>t.type==="cardReward").forEach(t=>add(rewards,t));
-      const names=[...new Set([...Object.keys(purchases),...Object.keys(payments),...Object.keys(rewards)])];
-      if(!names.length){$("cardSummary").innerHTML='<div class="empty">No credit card activity recorded for this month.</div>';return;}
-      $("cardSummary").innerHTML=`<div class="card-activity">${names.map(name=>{const key=name.toLocaleLowerCase();const settlements=items.filter(t=>t.type==="cardPayment"&&cleanAccountName(t.account).toLocaleLowerCase()===key).map(t=>`${monthLabel(t.billPeriod||"")}: ${money(t.amount)} (paid ${monthLabel(t.date.slice(0,7))})`).join("; ")||"No bill payment";return `<div class="card-activity-item"><h4>${escapeHTML(name)}</h4><div class="metricline"><span>Purchases</span><b>${money(purchases[name]||0)}</b></div><div class="metricline"><span>Bills paid</span><b>${money(payments[name]||0)}</b></div><div class="metricline"><span>Cashback / credits</span><b>${money(rewards[name]||0)}</b></div><div class="statement">Statement: ${escapeHTML(settlements)}</div></div>`}).join("")}</div>`;
+      const groups = new Map();
+      const ensure = rawName => {
+        const cleaned = cleanAccountName(rawName) || "Card not specified";
+        const key = normalizeCardKey(cleaned);
+        if (!groups.has(key)) groups.set(key, { display: cleaned, variants: new Map(), purchases: 0, payments: 0, rewards: 0, settlements: [] });
+        const group = groups.get(key);
+        group.variants.set(cleaned, (group.variants.get(cleaned) || 0) + 1);
+        return group;
+      };
+      items.filter(t => isCardPurchase(t) || t.type === "cardPayment" || t.type === "cardReward").forEach(t => {
+        const group = ensure(t.account);
+        const amount = Number(t.amount) || 0;
+        if (isCardPurchase(t)) group.purchases += amount;
+        else if (t.type === "cardPayment") {
+          group.payments += amount;
+          group.settlements.push(`${monthLabel(t.billPeriod || "")}: ${money(t.amount)} (paid ${monthLabel(t.date.slice(0,7))})`);
+        } else if (t.type === "cardReward") group.rewards += amount;
+      });
+      if (!groups.size) { $("cardSummary").innerHTML = '<div class="empty">No credit card activity recorded for this month.</div>'; return; }
+      // Choose the most frequently used spelling as the display name; matching itself is case- and whitespace-insensitive.
+      for (const group of groups.values()) {
+        group.display = [...group.variants.entries()].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]))[0][0];
+      }
+      const cards = [...groups.values()].sort((a,b) => a.display.localeCompare(b.display));
+      $("cardSummary").innerHTML = `<div class="card-activity">${cards.map(group => `<div class="card-activity-item"><h4>${escapeHTML(group.display)}</h4><div class="metricline"><span>Purchases</span><b>${money(group.purchases)}</b></div><div class="metricline"><span>Bills paid</span><b>${money(group.payments)}</b></div><div class="metricline"><span>Cashback / credits</span><b>${money(group.rewards)}</b></div><div class="statement">Statement: ${escapeHTML(group.settlements.join("; ") || "No bill payment")}</div></div>`).join("")}</div>`;
     }
     function renderMonthlySummary(key) {
       const months = getLast12Months(key).slice().reverse();
