@@ -1,0 +1,4 @@
+Date,Amount,Type,Category,Description,Payment Method,Card Name,Statement Month
+01-12-2026,25000,Expense,Rent,Monthly rent,Bank transfer,,,
+02-12-2026,450,Expense,Groceries,Groceries,UPI,,,
+03-12-2026,131965,Income,Salary,Monthly salary,Bank transfer,,,
