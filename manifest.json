@@ -1,31 +1,21 @@
-{
-  "id": "https://code-dibya.github.io/expense-tracker/index.html",
-  "name": "BudgetSmart",
-  "short_name": "BudgetSmart",
-  "description": "Plan Better. Spend Smarter.",
-  "start_url": "https://code-dibya.github.io/expense-tracker/index.html",
-  "scope": "https://code-dibya.github.io/expense-tracker/",
-  "display": "standalone",
-  "background_color": "#F3F6FA",
-  "theme_color": "#0D3B66",
-  "icons": [
-    {
-      "src": "icons/budgetsmart-icon-192-v1.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/budgetsmart-icon-512-v1.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/budgetsmart-icon-512-maskable-v1.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
+"icons": [
+  {
+    "src": "icons/budgetsmart-icon-192-v1.png",
+    "sizes": "192x192",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "icons/budgetsmart-icon-512-v1.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "icons/budgetsmart-icon-512-maskable-v1.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "maskable"
+  }
+]
 }
