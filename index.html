@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172b4d">
-  <meta name="description" content="A private personal finance tracker for expenses, income, investments and credit card payments.">
+  <meta name="theme-color" content="#0D3B66">
+  <meta name="description" content="BudgetSmart — Plan Better. Spend Smarter. A private personal finance tracker.">
   <link rel="manifest" href="manifest.json">
-  <title>Personal Finance Tracker</title>
+  <title>BudgetSmart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --navy: #172b4d; --blue: #3267e3; --bg: #f3f6fb; --card: #fff;
-      --ink: #172033; --muted: #6c7890; --line: #e3e9f2;
-      --green: #14845b; --red: #c2413a; --amber: #9a6700;
+      --navy: #0D3B66; --blue: #16A34A; --bg: #F3F6FA; --card: #fff;
+      --ink: #10243e; --muted: #6c7890; --line: #e3e9f2;
+      --green: #16A34A; --red: #c2413a; --amber: #F59E0B;
       --shadow: 0 4px 16px #13264c0a;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-    header { background: linear-gradient(135deg, #172b4d, #254f91); color: #fff; padding: 22px 18px 27px; border-radius: 0 0 24px 24px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+    header { background: linear-gradient(135deg, #0D3B66, #145b82); color: #fff; padding: 22px 18px 27px; border-radius: 0 0 24px 24px; }
     .top, main { max-width: 1120px; margin: auto; }
     .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     h1 { font-size: 1.42rem; line-height: 1.2; margin: 0; }
@@ -98,6 +99,46 @@
     .mini-metric { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fbfcfe; }
     .mini-metric .label { color: var(--muted); font-size: .72rem; }
     .mini-metric .value { font-size: 1.02rem; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .brand-mark { width:42px; height:42px; flex:0 0 42px; }
+    .brand-name { font-size:1.45rem; font-weight:850; letter-spacing:-.04em; }
+    .brand-name span { color:#39d17a; }
+    .tagline { color:#d8e9f5; margin:3px 0 0; font-size:.82rem; }
+    .footer-credit { text-align:center; color:var(--muted); font-size:.78rem; padding:22px 8px 12px; }
+    .footer-credit strong { color:var(--navy); }
+    .donut-wrap { display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+    .donut { width: min(190px, 48vw); aspect-ratio:1; border-radius:50%; flex:0 0 auto; position:relative; }
+    .donut:after { content:""; position:absolute; inset:25%; background:white; border-radius:50%; }
+    .donut-center { position:absolute; z-index:1; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; }
+    .donut-center strong { font-size:1rem; }
+    .donut-center span { font-size:.68rem; color:var(--muted); }
+    .chart-legend { flex:1; min-width:180px; display:grid; gap:7px; }
+    .legend-row { display:grid; grid-template-columns:10px minmax(0,1fr) auto; gap:7px; align-items:center; font-size:.78rem; }
+    .legend-dot { width:9px; height:9px; border-radius:50%; }
+    .legend-name { overflow-wrap:anywhere; }
+    .fab-add { position:fixed; z-index:20; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); width:64px; height:64px; border-radius:50%; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; background:linear-gradient(145deg,#16A34A,#0D3B66); box-shadow:0 8px 24px #0d3b6644; border:3px solid white; font-size:1.55rem; }
+    .fab-add span { font-size:.56rem; line-height:1; }
+    body { padding-bottom:calc(100px + env(safe-area-inset-bottom)); }
+    .category-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:7px; }
+    .category-actions button { font-size:.72rem; padding:6px 9px; }
+    .import-guide { border:1px solid var(--line); background:#f8fbff; border-radius:12px; padding:11px 12px; margin:10px 0; font-size:.8rem; line-height:1.5; }
+    .import-guide code { color:var(--navy); font-weight:700; }
+    .surplus-breakdown { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+    .surplus-line { background:#f8fafc; border:1px solid var(--line); border-radius:10px; padding:8px 10px; font-size:.78rem; }
+    .surplus-line strong { display:block; margin-top:3px; font-size:.92rem; }
+    .health-panel { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .health-stat { border:1px solid var(--line); border-radius:12px; padding:11px; }
+    .health-stat .label { color:var(--muted); font-size:.75rem; }
+    .health-stat strong { display:block; font-size:1.1rem; margin-top:4px; }
+    .health-track { height:9px; background:#e9eef4; border-radius:99px; overflow:hidden; margin-top:7px; }
+    .health-fill { height:100%; background:linear-gradient(90deg,#16A34A,#F59E0B); }
+    .card-activity-list { display:grid; gap:8px; }
+    .card-activity-item { border:1px solid var(--line); border-radius:11px; padding:10px; display:grid; gap:6px; }
+    .card-activity-head { font-weight:750; }
+    .card-activity-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+    .card-activity-stats div { background:#f7f9fc; padding:7px; border-radius:8px; min-width:0; }
+    .card-activity-stats small { display:block; color:var(--muted); font-size:.65rem; }
+    .card-activity-stats b { display:block; font-size:.78rem; overflow-wrap:anywhere; }
     @media (min-width: 700px) {
       .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .layout2 { grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -107,6 +148,7 @@
       .mini-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (max-width: 420px) {
+      .donut-wrap { gap:12px; } .donut { width:132px; } .legend-row { font-size:.7rem; } .card-activity-stats { gap:4px; } .card-activity-stats div { padding:6px; } .fab-add { width:60px;height:60px; }
       .monthbar { align-items: flex-start; flex-direction: column; }
       .monthbar input { max-width: none; }
       .value { font-size: 1.2rem; }
@@ -119,7 +161,7 @@
 <body>
   <header>
     <div class="top">
-      <div><h1>💸 Personal Finance</h1><p>Track spending, income, investments and card payments</p></div>
+      <div class="brand"><svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="BudgetSmart logo"><rect x="13" y="7" width="37" height="43" rx="7" fill="#fff"/><rect x="13" y="7" width="37" height="12" rx="5" fill="#1684d8"/><path d="M23 4v9M40 4v9" stroke="#b9e3ff" stroke-width="4" stroke-linecap="round"/><g fill="#d7e5f2"><rect x="20" y="25" width="7" height="7" rx="1.5"/><rect x="31" y="25" width="7" height="7" rx="1.5"/><rect x="20" y="36" width="7" height="7" rx="1.5"/></g><ellipse cx="19" cy="47" rx="12" ry="4" fill="#f59e0b"/><path d="M7 39v8c0 2 5 4 12 4s12-2 12-4v-8" fill="#fbbf24"/><ellipse cx="19" cy="39" rx="12" ry="4" fill="#fcd34d"/><circle cx="48" cy="46" r="11" fill="#16a34a"/><path d="m43 46 3 3 7-8" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="brand-name">Budget<span>Smart</span></div><p class="tagline">Plan Better. Spend Smarter.</p></div></div>
       <button id="installBtn" class="ghost smallbtn hidden" type="button">Install</button>
     </div>
   </header>
@@ -129,7 +171,7 @@
       <div class="card"><div class="label">Monthly expenses</div><div class="value" id="monthlySpend">₹0</div><div class="sub" id="monthCompare">—</div></div>
       <div class="card"><div class="label">Income</div><div class="value" id="monthlyIncome">₹0</div><div class="sub">Selected month</div></div>
       <div class="card"><div class="label">Investment contributions</div><div class="value" id="monthlyInvestments">₹0</div><div class="sub">FD, RD, PPF and other investments</div></div>
-      <div class="card"><div class="label">Available surplus</div><div class="value" id="availableSurplus">₹0</div><div class="sub">Income + withdrawals − expenses − contributions</div></div>
+      <div class="card"><div class="label">Available surplus</div><div class="value" id="availableSurplus">₹0</div><div class="sub">Income + investment withdrawals − expenses − contributions</div><div id="surplusBreakdown" class="surplus-breakdown"></div></div>
     </div>
     <nav class="tabs" aria-label="App sections">
       <button class="tab active" data-tab="dashboard" type="button">Dashboard</button>
@@ -140,7 +182,7 @@
     <section id="dashboard">
       <div class="layout2">
         <div class="panel">
-          <h2>Category-wise expenditure</h2>
+          <h2>Spending by category</h2>
           <p class="section-note">Selected month · expense transactions only. Investments and card bill settlements are excluded.</p>
           <div id="categoryChart"></div>
           <div class="tablewrap" id="categoryTable"></div>
@@ -168,6 +210,7 @@
           <div class="tablewrap" id="cardSummary"></div>
         </div>
       </div>
+      <div class="panel"><h2>Monthly financial health</h2><div id="financialHealth"></div></div>
       <div class="panel">
         <h2>Monthly summary</h2>
         <p class="section-note">Last 12 months · card bill payments shown separately, not included in expenses.</p>
@@ -187,11 +230,12 @@
             <option value="cardPayment">Credit card payment</option>
           </select></div>
           <div><label for="date">Date</label><input id="date" type="date" required></div>
-          <div id="categoryWrap"><label for="category" id="categoryLabel">Expense category</label><select id="category"></select></div>
+          <div id="categoryWrap"><label for="category" id="categoryLabel">Expense category</label><select id="category"></select><div id="categoryActions" class="category-actions"><button type="button" class="secondary smallbtn" id="addCategoryBtn">＋ Add category</button><button type="button" class="ghost smallbtn" id="manageCategoryBtn">Manage custom</button></div></div>
           <div><label for="description" id="descriptionLabel">Description / Spent on</label><input id="description" placeholder="e.g. groceries, rent" maxlength="120" required></div>
           <div><label for="amount">Amount (₹)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" required></div>
           <div><label for="payment" id="paymentLabel">Payment method</label><select id="payment"></select></div>
           <div id="accountWrap" class="hidden"><label for="account" id="accountLabel">Account / card</label><input id="account" maxlength="100" placeholder="Enter a name"><datalist id="cardSuggestions"></datalist><div class="sub" id="accountHelp"></div></div>
+          <div id="rewardDestinationWrap" class="hidden"><label for="rewardDestination">Cashback credited to</label><select id="rewardDestination"><option value="bank">Bank account / cash</option><option value="card">Credit card statement</option></select></div>
           <div id="billPeriodWrap" class="hidden"><label for="billPeriod">Statement month being settled</label><input id="billPeriod" type="month"><div class="sub">Choose the statement month this payment covers. This can differ from the date you paid the bill.</div></div>
           <div class="full"><label for="notes">Notes</label><textarea id="notes" placeholder="Optional details" maxlength="500"></textarea></div>
           <button class="full" id="saveTxBtn" type="submit">Save transaction</button>
@@ -216,6 +260,7 @@
           <button id="exportCSV" class="secondary" type="button">Export CSV</button>
           <label class="file-button">Import JSON / CSV / Excel<input id="importFile" type="file" accept=".json,.csv,.xlsx,.xls,.xlsm,.xlsb,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"></label>
         </div>
+        <div class="import-guide"><strong>Excel / CSV format</strong><br>Minimum columns: <code>Date</code> and <code>Amount</code>. If Type is omitted, rows import as Expenses. Recommended: <code>Date · Type · Amount</code>. Optional: <code>Category · Description · Payment Method · Card Name · Investment Instrument · Statement Month</code>. Common headers such as Transaction Date, Expense Date, Value and Amount (₹) are recognised.<br><button id="downloadTemplate" type="button" class="secondary smallbtn" style="margin-top:8px">Download sample CSV template</button></div>
         <p class="section-note">Supported: JSON backups, CSV files and Excel workbooks (.xlsx, .xls, .xlsm, .xlsb). New exports include transaction type, account/card and statement month fields. Older backups remain supported. Excel files are read in this browser; the workbook itself is not uploaded.</p>
         <p class="notice">Your transactions are stored in this browser on this device. They do not automatically sync between your computer and phone. Export JSON backups regularly and keep a copy somewhere safe. Clearing browser data can erase locally stored transactions. This update keeps your existing local transactions and budgets in place.</p>
         <p id="importStatus" class="notice success-note hidden" role="status"></p>
@@ -224,6 +269,8 @@
       </div>
     </section>
   </main>
+  <button id="fabAdd" class="fab-add" type="button" aria-label="Add expense">＋<span>Add</span></button>
+  <footer class="footer-credit">Built by <strong>Dibya Mukherjee</strong> · BudgetSmart <span id="footerVersion">v2.3.0</span></footer>
   <script>
     "use strict";
     const CATEGORIES = [
@@ -231,15 +278,17 @@
       "Household", "Food/Eating Out", "Baby/Family", "Insurance", "Shopping",
       "Entertainment", "Travel", "Education", "Subscriptions", "Other"
     ];
-    const INCOME_CATEGORIES = ["Salary", "Bonus", "Interest / Dividend", "Business / Freelance", "Gift / Reimbursement", "Other income"];
+    const INCOME_CATEGORIES = ["Salary", "Bonus", "Interest / Dividend", "Business / Freelance", "Gift / Reimbursement", CASHBACK_CATEGORY, "Other income"];
     const INVESTMENT_OPTIONS = [
       "Savings account / emergency fund", "Fixed Deposit (FD)", "Recurring Deposit (RD)", "Public Provident Fund (PPF)",
       "Mutual Funds", "National Pension System (NPS)", "Stocks / ETFs", "Gold",
       "Insurance investment (ULIP / Endowment)", "Other investment"
     ];
     const CARD_PAYMENT_CATEGORY = "Credit Card Payment";
+    const CASHBACK_CATEGORY = "Credit Card Cashback & Rewards";
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.2.2";
+    const APP_VERSION = "2.3.0";
+    const CHART_COLORS = ["#0D3B66", "#16A34A", "#F59E0B", "#2684C7", "#8B5CF6", "#E76F51", "#0F9D8A", "#D946A6", "#64748B", "#84A83E", "#D97706", "#4F46E5"];
     const $ = (id) => document.getElementById(id);
     let state = loadState();
     let editingId = null;
@@ -251,11 +300,13 @@
         if (saved && Array.isArray(saved.transactions)) {
           return {
             transactions: saved.transactions.map(normalizeTransaction).filter(Boolean),
-            budgets: saved.budgets && typeof saved.budgets === "object" ? saved.budgets : {}
+            budgets: saved.budgets && typeof saved.budgets === "object" ? saved.budgets : {},
+            customExpenseCategories: Array.isArray(saved.customExpenseCategories) ? saved.customExpenseCategories : [],
+            customIncomeCategories: Array.isArray(saved.customIncomeCategories) ? saved.customIncomeCategories : []
           };
         }
       } catch (error) { console.warn("Could not read saved finance data:", error); }
-      return { transactions: [], budgets: {} };
+      return { transactions: [], budgets: {}, customExpenseCategories: [], customIncomeCategories: [] };
     }
     function localISODate(date = new Date()) {
       const y = date.getFullYear();
@@ -291,10 +342,10 @@
       return "expense";
     }
     function categoryOptionsForType(type) {
-      if (type === "income") return INCOME_CATEGORIES;
+      if (type === "income") return [...INCOME_CATEGORIES, ...(state.customIncomeCategories || [])];
       if (type === "investment" || type === "investmentWithdrawal") return INVESTMENT_OPTIONS;
       if (type === "cardPayment") return [CARD_PAYMENT_CATEGORY];
-      return CATEGORIES;
+      return [...CATEGORIES, ...(state.customExpenseCategories || [])];
     }
     function normalizeInvestmentCategory(value) {
       const raw = String(value ?? "").trim().toLowerCase();
@@ -314,13 +365,13 @@
       const amount = numberValue(t.amount ?? t.Amount);
       const type = normalizeType(t.type ?? t.Type);
       const rawCategory = String(t.category || t.Category || "").trim();
-      const options = categoryOptionsForType(type);
+      const options = type === "income" ? INCOME_CATEGORIES : ((type === "investment" || type === "investmentWithdrawal") ? INVESTMENT_OPTIONS : (type === "cardPayment" ? [CARD_PAYMENT_CATEGORY] : CATEGORIES));
       let category;
       if (type === "cardPayment") category = CARD_PAYMENT_CATEGORY;
       else if (type === "investment" || type === "investmentWithdrawal") {
         const candidate = normalizeInvestmentCategory(rawCategory);
         category = options.includes(candidate) ? candidate : "Other investment";
-      } else category = options.includes(rawCategory) ? rawCategory : options[options.length - 1];
+      } else category = rawCategory ? rawCategory : (type === "income" ? "Other income" : "Other");
       const description = String(t.description || t.spentOn || t["Description / Spent on"] || t.Description || (type === "cardPayment" ? "Credit card bill payment" : "Unspecified"));
       if (!date || !Number.isFinite(amount) || amount <= 0) return null;
       return {
@@ -329,6 +380,7 @@
         payment: String(t.payment || t.Payment || t.paymentMethod || ""),
         account: String(t.account || t.Account || t.card || t.Card || t.institution || t.Institution || ""),
         billPeriod: normalizeMonth(t.billPeriod || t.bill_period || t.statementMonth || t.statement_month || t["Statement month"] || ""),
+        rewardDestination: String(t.rewardDestination || t.reward_destination || t["Reward destination"] || "bank"),
         notes: String(t.notes || t.Notes || "")
       };
     }
@@ -360,7 +412,8 @@
     function total(items, type) { return items.filter(t => t.type === type).reduce((sum, t) => sum + Number(t.amount), 0); }
     function sumBy(items, predicate) { return items.filter(predicate).reduce((sum, t) => sum + Number(t.amount), 0); }
     function categoryTotals(items) {
-      const totals = Object.fromEntries(CATEGORIES.map(c => [c, 0]));
+      const allCategories = [...new Set([...CATEGORIES, ...(state.customExpenseCategories || []), ...items.filter(t => t.type === "expense").map(t => t.category)])];
+      const totals = Object.fromEntries(allCategories.map(c => [c, 0]));
       items.filter(t => t.type === "expense").forEach(t => { totals[t.category] = (totals[t.category] || 0) + Number(t.amount); });
       return totals;
     }
@@ -373,17 +426,17 @@
       return result;
     }
     function cleanAccountName(value) {
-      return String(value || "").trim().replace(/\\s+/g, " ");
+      return String(value || "").trim().replace(/\s+/g, " ");
     }
     function isCardTransaction(t) {
-      return t && (t.type === "cardPayment" || (t.type === "expense" && /credit\\s*card/i.test(t.payment || "")));
+      return t && (t.type === "cardPayment" || (t.type === "expense" && /credit\s*card/i.test(t.payment || "")));
     }
     function canonicalCardName(value) {
       const cleaned = cleanAccountName(value);
       if (!cleaned) return "";
-      const key = cleaned.toLocaleLowerCase();
+      const key = cleaned.toLocaleLowerCase().replace(/\s+/g, " ");
       const existing = state.transactions.find(t =>
-        isCardTransaction(t) && cleanAccountName(t.account).toLocaleLowerCase() === key
+        isCardTransaction(t) && cleanAccountName(t.account).toLocaleLowerCase().replace(/\s+/g, " ") === key
       );
       return existing ? cleanAccountName(existing.account) : cleaned;
     }
@@ -429,7 +482,8 @@
       const key = selectedMonth();
       const items = itemsForMonth(key);
       const expenses = total(items, "expense");
-      const income = total(items, "income");
+      const income = sumBy(items, t => t.type === "income" && !(t.category === CASHBACK_CATEGORY && t.rewardDestination === "card"));
+      const cardCashback = sumBy(items, t => t.type === "income" && t.category === CASHBACK_CATEGORY && t.rewardDestination === "card");
       const contributions = total(items, "investment");
       const withdrawals = total(items, "investmentWithdrawal");
       const available = income + withdrawals - expenses - contributions;
@@ -442,6 +496,8 @@
       $("monthCompare").textContent = previous > 0
         ? `${expenses >= previous ? "▲" : "▼"} ${money(Math.abs(expenses - previous))} vs ${monthLabel(getPreviousMonth(key), { month: "short", year: "numeric" })}`
         : "No previous-month data";
+      renderSurplusBreakdown(items, income, withdrawals, expenses, contributions);
+      renderFinancialHealth(key, income, expenses, contributions, available);
       renderCategorySummary(items);
       renderBudgetStatus(items);
       renderMonthlyTrend(key);
@@ -459,23 +515,35 @@
     function renderCategorySummary(items) {
       const byCategory = categoryTotals(items);
       const totalExpenses = total(items, "expense");
-      const ordered = CATEGORIES.map(category => ({ category, amount: byCategory[category] || 0 }))
-        .sort((a, b) => b.amount - a.amount || CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
-      const largest = Math.max(...ordered.map(x => x.amount), 1);
-      $("categoryChart").innerHTML = totalExpenses > 0
-        ? ordered.filter(x => x.amount > 0).map(x => `
-            <div class="baritem"><div class="barhead"><span>${escapeHTML(x.category)}</span><b>${money(x.amount)}</b></div>
-              <div class="bar"><div class="fill" style="width:${Math.max(2, x.amount / largest * 100)}%"></div></div></div>`).join("")
-        : '<div class="empty">No expenses recorded for this month.</div>';
-      const rows = ordered.map(x => {
-        const share = totalExpenses > 0 ? x.amount / totalExpenses * 100 : 0;
-        return `<tr><td>${escapeHTML(x.category)}</td><td class="num">${money(x.amount)}</td><td class="share-cell"><div>${share.toFixed(1)}%</div><div class="share-track"><div class="share-fill" style="width:${share}%"></div></div></td></tr>`;
+      const ordered = Object.entries(byCategory).map(([category, amount]) => ({ category, amount }))
+        .sort((a, b) => b.amount - a.amount || a.category.localeCompare(b.category));
+      let cursor = 0;
+      const slices = ordered.filter(x => x.amount > 0).map((x, i) => {
+        const start = cursor; cursor += x.amount / (totalExpenses || 1) * 100;
+        return `${CHART_COLORS[i % CHART_COLORS.length]} ${start}% ${cursor}%`;
+      });
+      const legend = ordered.filter(x => x.amount > 0).map((x, i) => {
+        const pct = totalExpenses ? x.amount / totalExpenses * 100 : 0;
+        return `<div class="legend-row"><span class="legend-dot" style="background:${CHART_COLORS[i % CHART_COLORS.length]}"></span><span class="legend-name">${escapeHTML(x.category)}</span><b>${pct.toFixed(1)}% · ${money(x.amount)}</b></div>`;
       }).join("");
-      $("categoryTable").innerHTML = `<h3>Category summary</h3><table><thead><tr><th>Category</th><th class="num">Spending</th><th>Share</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total expenses</td><td class="num">${money(totalExpenses)}</td><td class="num">${totalExpenses ? "100.0%" : "0.0%"}</td></tr></tfoot></table>`;
+      $("categoryChart").innerHTML = totalExpenses > 0
+        ? `<div class="donut-wrap"><div class="donut" style="background:conic-gradient(${slices.join(",")})"><div class="donut-center"><strong>${moneyCompact(totalExpenses)}</strong><span>Total spent</span></div></div><div class="chart-legend">${legend}</div></div>`
+        : '<div class="empty">No expenses recorded for this month.</div>';
+      $("categoryTable").innerHTML = "";
+    }
+    function renderSurplusBreakdown(items, income, withdrawals, expenses, contributions) {
+      $("surplusBreakdown").innerHTML = [
+        ["Income", income], ["Investment Withdrawal", withdrawals], ["Expenses", -expenses], ["Investment Contributions", -contributions]
+      ].map(([label, amount]) => `<div class="surplus-line">${label}<strong class="${amount < 0 ? "negative" : "positive"}">${amount < 0 ? "−" : "+"}${money(Math.abs(amount))}</strong></div>`).join("");
+    }
+    function renderFinancialHealth(key, income, expenses, contributions, surplus) {
+      const savingsRate = income > 0 ? Math.max(0, Math.min(100, contributions / income * 100)) : 0;
+      $("financialHealth").innerHTML = `<div class="health-panel"><div class="health-stat"><div class="label">Savings & investment rate</div><strong>${income > 0 ? savingsRate.toFixed(1) + "%" : "—"}</strong><div class="health-track"><div class="health-fill" style="width:${savingsRate}%"></div></div></div><div class="health-stat"><div class="label">Surplus after expenses & investments</div><strong class="${surplus >= 0 ? "positive" : "negative"}">${money(surplus)}</strong><div class="sub">${income > 0 ? "Based on recorded income" : "Add income to calculate your rate"}</div></div></div>`;
     }
     function renderBudgetStatus(items) {
       const by = categoryTotals(items);
-      const configured = CATEGORIES.filter(c => Number(state.budgets[c]) > 0);
+      const allExpenseCategories = [...new Set([...CATEGORIES, ...(state.customExpenseCategories || []), ...Object.keys(by)])];
+      const configured = allExpenseCategories.filter(c => Number(state.budgets[c]) > 0);
       $("budgetStatus").innerHTML = configured.length ? configured.map(category => {
         const spent = by[category] || 0;
         const limit = Number(state.budgets[category]);
@@ -524,42 +592,33 @@
     }
     function renderCardSummary(items) {
       const isCardPurchase = t => t.type === "expense" && /credit\s*card/i.test(t.payment || "");
-      const purchases = {};
-      const payments = {};
-      const addCardTotal = (target, tx) => {
-        const card = canonicalCardName(tx.account) || "Card not specified";
-        target[card] = (target[card] || 0) + Number(tx.amount);
-      };
+      const purchases = {}, payments = {}, rewards = {};
+      const addCardTotal = (target, tx) => { const card = canonicalCardName(tx.account) || "Card not specified"; target[card] = (target[card] || 0) + Number(tx.amount); };
       items.filter(isCardPurchase).forEach(tx => addCardTotal(purchases, tx));
       items.filter(t => t.type === "cardPayment").forEach(tx => addCardTotal(payments, tx));
-      const cards = [...new Set([...Object.keys(purchases), ...Object.keys(payments)])].sort((a, b) => a.localeCompare(b));
-      if (!cards.length) {
-        $("cardSummary").innerHTML = '<div class="empty">No credit card purchases or bill payments recorded for this month.</div>';
-        return;
-      }
-      const rows = cards.map(card => {
-        const cardPayments = items.filter(t => t.type === "cardPayment" && (canonicalCardName(t.account) || "Card not specified") === card);
-        const settlementDetails = cardPayments.length
-          ? cardPayments.map(t => `${escapeHTML(t.billPeriod ? monthLabel(t.billPeriod) : "Statement month not specified")}: ${money(t.amount)}${t.billPeriod && t.date.slice(0,7) !== t.billPeriod ? ` <span class="muted">(paid ${escapeHTML(monthLabel(t.date.slice(0,7)))})</span>` : ""}`).join("<br>")
-          : "—";
-        return `<tr><td>${escapeHTML(card)}</td><td class="num">${money(purchases[card] || 0)}</td><td class="num">${money(payments[card] || 0)}</td><td>${settlementDetails}</td></tr>`;
-      }).join("");
-      $("cardSummary").innerHTML = `<table><thead><tr><th>Card</th><th class="num">Purchases</th><th class="num">Bills paid</th><th>Statement settled (payment month)</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td class="num">${money(sumBy(items, isCardPurchase))}</td><td class="num">${money(total(items, "cardPayment"))}</td><td>—</td></tr></tfoot></table>`;
+      items.filter(t => t.type === "income" && t.category === CASHBACK_CATEGORY && t.rewardDestination === "card").forEach(tx => addCardTotal(rewards, tx));
+      const cards = [...new Set([...Object.keys(purchases), ...Object.keys(payments), ...Object.keys(rewards)])].sort((a,b)=>a.localeCompare(b));
+      if (!cards.length) { $("cardSummary").innerHTML = '<div class="empty">No credit card purchases, bill payments or statement rewards recorded for this month.</div>'; return; }
+      $("cardSummary").innerHTML = `<div class="card-activity-list">${cards.map(card => {
+        const settlements = items.filter(t => t.type === "cardPayment" && (canonicalCardName(t.account) || "Card not specified") === card);
+        const detail = settlements.map(t => `${t.billPeriod ? monthLabel(t.billPeriod) : "Statement month not specified"}: ${money(t.amount)}${t.date.slice(0,7)!==t.billPeriod ? ` (paid ${monthLabel(t.date.slice(0,7))})` : ""}`).join(" · ") || "No bill payment this month";
+        return `<div class="card-activity-item"><div class="card-activity-head">${escapeHTML(card)}</div><div class="card-activity-stats"><div><small>Purchases</small><b>${money(purchases[card]||0)}</b></div><div><small>Bills paid</small><b>${money(payments[card]||0)}</b></div><div><small>Cashback to card</small><b>${money(rewards[card]||0)}</b></div></div><div class="sub">Statement settlements: ${escapeHTML(detail)}</div></div>`;
+      }).join("")}</div>`;
     }
     function renderMonthlySummary(key) {
       const months = getLast12Months(key).slice().reverse();
       const rows = months.map(m => {
         const monthItems = itemsForMonth(m);
-        return `<tr><td>${escapeHTML(monthLabel(m))}</td><td class="num">${money(total(monthItems, "expense"))}</td><td class="num">${money(total(monthItems, "investment"))}</td><td class="num">${money(total(monthItems, "investmentWithdrawal"))}</td><td class="num">${money(total(monthItems, "cardPayment"))}</td></tr>`;
+        return `<tr><td>${escapeHTML(monthLabel(m))}</td><td class="num">${money(total(monthItems, "expense"))}</td><td class="num">${money(total(monthItems, "investment"))}</td><td class="num">${money(total(monthItems, "investmentWithdrawal"))}</td><td class="num">${money(total(monthItems, "cardPayment"))}</td><td class="num">${money(sumBy(monthItems,t=>t.type==="income" && t.category===CASHBACK_CATEGORY && t.rewardDestination==="card"))}</td></tr>`;
       }).join("");
-      $("monthlySummary").innerHTML = `<table><thead><tr><th>Month</th><th class="num">Expenses</th><th class="num">Invested</th><th class="num">Withdrawn</th><th class="num">Card bills paid</th></tr></thead><tbody>${rows}</tbody></table>`;
+      $("monthlySummary").innerHTML = `<table><thead><tr><th>Month</th><th class="num">Expenses</th><th class="num">Invested</th><th class="num">Withdrawn</th><th class="num">Card bills paid</th><th class="num">Card rewards</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
     function renderTransactionList(items, emptyMessage) {
       if (!items.length) return `<div class="empty">${escapeHTML(emptyMessage)}</div>`;
       return `<div class="list">${items.map(t => {
         const sign = transactionSign(t.type);
         const amountClass = (t.type === "income" || t.type === "investmentWithdrawal") ? "positive" : (t.type === "expense" ? "" : "muted");
-        const meta = [t.date, transactionTypeLabel(t.type), t.category, t.payment, t.account, t.type === "cardPayment" && t.billPeriod ? `Statement: ${monthLabel(t.billPeriod)}` : "", t.notes].filter(Boolean).join(" · ");
+        const meta = [t.date, transactionTypeLabel(t.type), t.category, t.payment, t.account, t.type === "cardPayment" && t.billPeriod ? `Statement: ${monthLabel(t.billPeriod)}` : (t.type === "income" && t.category === CASHBACK_CATEGORY && t.rewardDestination === "card" ? "Credited to card statement" : ""), t.notes].filter(Boolean).join(" · ");
         return `<article class="transaction"><div class="txmain"><div class="txdesc">${escapeHTML(t.description)}</div><div class="txmeta">${escapeHTML(meta)}</div></div>
           <div class="txamount ${amountClass}">${sign}${money(t.amount)}</div>
           <div class="txactions"><button class="secondary" type="button" data-edit="${escapeHTML(t.id)}">Edit</button><button class="danger" type="button" data-delete="${escapeHTML(t.id)}">Delete</button></div></article>`;
@@ -567,7 +626,7 @@
     }
     function renderBudgetEditor(items) {
       const by = categoryTotals(items);
-      $("budgetEditor").innerHTML = CATEGORIES.map(category => `
+      $("budgetEditor").innerHTML = [...new Set([...CATEGORIES, ...(state.customExpenseCategories || []), ...Object.keys(by)])].map(category => `
         <div class="budgetrow"><div><label for="budget-${escapeHTML(category)}">${escapeHTML(category)}</label>
           <input id="budget-${escapeHTML(category)}" type="number" min="0" step="100" inputmode="decimal" data-budget="${escapeHTML(category)}" placeholder="Monthly limit ₹" value="${Number(state.budgets[category]) || ""}"></div>
           <div class="budgetstatus">${by[category] ? `${money(by[category])} spent this month` : "No spending this month"}</div></div>`).join("");
@@ -597,9 +656,12 @@
       const type = $("type").value;
       $("billPeriodWrap").classList.toggle("hidden", type !== "cardPayment");
       const categoryOptions = categoryOptionsForType(type);
+      $("categoryActions").classList.toggle("hidden", !(type === "expense" || type === "income"));
+      $("rewardDestinationWrap").classList.toggle("hidden", !(type === "income" && ($("category").value === CASHBACK_CATEGORY || preferredCategory === CASHBACK_CATEGORY)));
       $("categoryWrap").classList.toggle("hidden", type === "cardPayment");
       $("categoryLabel").textContent = type === "income" ? "Income source" : ((type === "investment" || type === "investmentWithdrawal") ? "Investment instrument" : "Expense category");
       buildSelectOptions($("category"), categoryOptions, preferredCategory || categoryOptions[0]);
+      $("rewardDestinationWrap").classList.toggle("hidden", !(type === "income" && $("category").value === CASHBACK_CATEGORY));
       let paymentOptions;
       if (type === "cardPayment") paymentOptions = ["Bank transfer", "UPI", "Debit Card", "Other", "Not specified"];
       else if (type === "investment" || type === "investmentWithdrawal") paymentOptions = ["Bank transfer", "Auto-debit", "UPI", "Debit Card", "Other", "Not specified"];
@@ -614,19 +676,52 @@
     function refreshAccountField() {
       const type = $("type").value;
       const isCreditCardExpense = type === "expense" && $("payment").value === "Credit Card";
-      const show = type === "investment" || type === "investmentWithdrawal" || type === "cardPayment" || isCreditCardExpense;
+      const isCardCashback = type === "income" && $("category").value === CASHBACK_CATEGORY && $("rewardDestination").value === "card";
+      const show = type === "investment" || type === "investmentWithdrawal" || type === "cardPayment" || isCreditCardExpense || isCardCashback;
       $("accountWrap").classList.toggle("hidden", !show);
-      if (type === "cardPayment" || isCreditCardExpense) {
-        $("accountLabel").textContent = type === "cardPayment" ? "Credit card being paid" : "Credit card used";
+      if (type === "cardPayment" || isCreditCardExpense || isCardCashback) {
+        $("accountLabel").textContent = type === "cardPayment" ? "Credit card being paid" : (isCardCashback ? "Credit card receiving cashback" : "Credit card used");
         $("account").setAttribute("list", "cardSuggestions");
         $("account").placeholder = "Enter a card name";
-        $("accountHelp").textContent = "Enter any name the first time. Later entries will suggest names you have used; use the same name for purchases and bill payments.";
+        $("accountHelp").textContent = "Enter the same card name used for purchases and bill payments.";
       } else {
         $("account").removeAttribute("list");
         $("accountLabel").textContent = "Bank / institution / account (optional)";
         $("account").placeholder = "e.g. bank, institution or account name";
         $("accountHelp").textContent = "Optional; use a consistent name to group entries by institution or account.";
       }
+    }
+    function addCustomCategory() {
+      const type = $("type").value;
+      if (type !== "expense" && type !== "income") { alert("Custom categories are available for expenses and income."); return; }
+      const name = prompt("Enter your new " + (type === "income" ? "income" : "expense") + " category name:");
+      if (!name || !name.trim()) return;
+      const clean = name.trim().replace(/\s+/g, " ");
+      const list = type === "income" ? state.customIncomeCategories : state.customExpenseCategories;
+      const builtins = type === "income" ? INCOME_CATEGORIES : CATEGORIES;
+      if ([...builtins, ...list].some(x => x.toLowerCase() === clean.toLowerCase())) { alert("That category already exists."); return; }
+      list.push(clean); updateFormFields(clean); $("category").value = clean; save();
+    }
+    function manageCustomCategories() {
+      const type = $("type").value === "income" ? "income" : "expense";
+      const list = type === "income" ? state.customIncomeCategories : state.customExpenseCategories;
+      if (!list.length) { alert("No custom " + type + " categories yet. Use Add category to create one."); return; }
+      const chosen = prompt("Custom " + type + " categories:\n" + list.map((x,i)=>(i+1)+". "+x).join("\n") + "\n\nEnter the number to rename or delete:");
+      const index = Number(chosen) - 1;
+      if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+      const oldName = list[index];
+      const action = prompt("Type R to rename or D to remove from the picker. Historical transactions will be preserved.", "R");
+      if (!action) return;
+      if (action.toLowerCase() === "r") {
+        const newName = prompt("New category name:", oldName);
+        if (!newName || !newName.trim()) return;
+        const clean = newName.trim().replace(/\s+/g," ");
+        if (list.some((x,i)=>i!==index && x.toLowerCase()===clean.toLowerCase())) { alert("That category already exists."); return; }
+        list[index] = clean;
+        state.transactions.forEach(t=>{ if (t.category===oldName && t.type===(type==="income"?"income":"expense")) t.category=clean; });
+        if (state.budgets[oldName] !== undefined) { state.budgets[clean]=state.budgets[oldName]; delete state.budgets[oldName]; }
+      } else if (action.toLowerCase() === "d") { list.splice(index,1); }
+      save(); updateFormFields();
     }
     function editTransaction(id) {
       const tx = state.transactions.find(t => t.id === id);
@@ -636,6 +731,7 @@
       updateFormFields(tx.category, tx.payment);
       $("date").value = tx.date;
       $("billPeriod").value = tx.billPeriod || "";
+      $("rewardDestination").value = tx.rewardDestination || "bank";
       $("description").value = tx.description;
       $("amount").value = tx.amount;
       $("payment").value = tx.payment || "Not specified";
@@ -654,6 +750,7 @@
       updateFormFields();
       $("account").value = "";
       $("billPeriod").value = "";
+      $("rewardDestination").value = "bank";
       $("date").value = localISODate();
       $("formTitle").textContent = "Add transaction";
       $("saveTxBtn").textContent = "Save transaction";
@@ -673,14 +770,14 @@
     }
     function csvCell(value) { return `"${String(value ?? "").replace(/"/g, '""')}"`; }
     function exportCSV() {
-      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Account", "Statement month", "Notes"];
-      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.account, t.billPeriod || "", t.notes]);
+      const header = ["Type", "Date", "Category", "Description", "Amount", "Payment", "Account", "Statement month", "Reward destination", "Notes"];
+      const rows = state.transactions.map(t => [t.type, t.date, t.category, t.description, t.amount, t.payment, t.account, t.billPeriod || "", t.rewardDestination || "bank", t.notes]);
       const csv = [header, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
-      downloadFile("personal_finance_transactions.csv", new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+      downloadFile("budgetsmart_transactions.csv", new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
     }
     function exportJSON() {
-      const payload = { app: "Personal Finance Tracker", version: APP_VERSION, exportedAt: new Date().toISOString(), ...state };
-      downloadFile("personal_finance_backup.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      const payload = { app: "BudgetSmart", version: APP_VERSION, exportedAt: new Date().toISOString(), ...state };
+      downloadFile("budgetsmart_backup.json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
     }
     function parseCSV(text) {
       const rows = []; let row = []; let field = ""; let quoted = false;
@@ -703,26 +800,26 @@
       const rows = parseCSV(text.replace(/^\uFEFF/, ""));
       const headerIndex = rows.findIndex(row => {
         const names = row.map(csvHeaderKey);
-        return names.includes("date") && names.includes("category") && names.some(n => ["amount", "amountinr"].includes(n));
+        return names.some(n => ["date", "transactiondate", "expensedate"].includes(n)) && names.some(n => ["amount", "amountinr", "value"].includes(n));
       });
-      if (headerIndex < 0) throw new Error("Could not find Date, Category and Amount column headers in this CSV.");
+      if (headerIndex < 0) throw new Error("Could not find the minimum required Date and Amount columns in this CSV.");
       const headers = rows[headerIndex].map(csvHeaderKey);
       const findColumn = (...names) => headers.findIndex(h => names.includes(h));
       const indexes = {
-        date: findColumn("date", "transactiondate"), category: findColumn("category", "expensecategory", "instrument"),
-        description: findColumn("description", "descriptionspenton", "spenton"), amount: findColumn("amount", "amountinr"),
+        date: findColumn("date", "transactiondate", "expensedate"), category: findColumn("category", "expensecategory", "instrument"),
+        description: findColumn("description", "descriptionspenton", "spenton"), amount: findColumn("amount", "amountinr", "value"),
         notes: findColumn("notes"), type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
-        account: findColumn("account", "card", "institution", "accountcard"), billPeriod: findColumn("statementmonth", "billperiod", "settlementperiod", "statementperiod")
+        account: findColumn("account", "card", "cardname", "institution", "accountcard"), rewardDestination: findColumn("rewarddestination"), billPeriod: findColumn("statementmonth", "billperiod", "settlementperiod", "statementperiod")
       };
       const incoming = [];
       for (const row of rows.slice(headerIndex + 1)) {
         if (!row.some(cell => String(cell ?? "").trim())) continue;
         const raw = {
-          date: row[indexes.date], category: row[indexes.category], description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
+          date: row[indexes.date], category: indexes.category >= 0 ? row[indexes.category] : "", description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
           amount: row[indexes.amount], notes: indexes.notes >= 0 ? row[indexes.notes] : "",
           type: indexes.type >= 0 ? String(row[indexes.type] || "expense").toLowerCase() : "expense",
           payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : "",
-          billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : ""
+          billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : "", rewardDestination: indexes.rewardDestination >= 0 ? row[indexes.rewardDestination] : "bank"
         };
         const tx = normalizeTransaction(raw);
         if (tx) incoming.push(tx);
@@ -760,44 +857,46 @@
         let headerIndex = -1; let headers = [];
         for (let i = 0; i < Math.min(rows.length, 30); i++) {
           const candidate = rows[i].map(excelHeaderKey);
-          if (dateHeaders.some(h => candidate.includes(h)) && categoryHeaders.some(h => candidate.includes(h)) && amountHeaders.some(h => candidate.includes(h))) {
+          if (dateHeaders.some(h => candidate.includes(h) || ["expensedate"].includes(h)) && amountHeaders.some(h => candidate.includes(h))) {
             headerIndex = i; headers = candidate; break;
           }
         }
         if (headerIndex < 0) continue;
         const findColumn = (...names) => headers.findIndex(h => names.includes(h));
         const indexes = {
-          date: findColumn(...dateHeaders), category: findColumn(...categoryHeaders), amount: findColumn(...amountHeaders),
+          date: findColumn(...dateHeaders, "expensedate"), category: findColumn(...categoryHeaders), amount: findColumn(...amountHeaders),
           description: findColumn("description", "descriptionspenton", "spenton"), notes: findColumn("notes"),
           type: findColumn("type", "transactiontype"), payment: findColumn("payment", "paymentmethod"),
-          account: findColumn("account", "card", "institution", "accountcard"),
+          account: findColumn("account", "card", "cardname", "institution", "accountcard"), rewardDestination: findColumn("rewarddestination"),
           billPeriod: findColumn("statementmonth", "billperiod", "settlementperiod", "statementperiod")
         };
         const incoming = [];
         for (const row of rows.slice(headerIndex + 1)) {
           if (!row.some(cell => String(cell ?? "").trim())) continue;
           const raw = {
-            date: row[indexes.date], category: row[indexes.category], amount: row[indexes.amount],
+            date: row[indexes.date], category: indexes.category >= 0 ? row[indexes.category] : "", amount: row[indexes.amount],
             description: indexes.description >= 0 ? row[indexes.description] : "Unspecified",
             notes: indexes.notes >= 0 ? row[indexes.notes] : "",
             type: indexes.type >= 0 ? String(row[indexes.type] || "expense").trim().toLowerCase() : "expense",
             payment: indexes.payment >= 0 ? row[indexes.payment] : "", account: indexes.account >= 0 ? row[indexes.account] : "",
-            billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : ""
+            billPeriod: indexes.billPeriod >= 0 ? row[indexes.billPeriod] : "", rewardDestination: indexes.rewardDestination >= 0 ? row[indexes.rewardDestination] : "bank"
           };
           const tx = normalizeTransaction(raw);
           if (tx) incoming.push(tx);
         }
         if (incoming.length) return { transactions: incoming, sheetName };
       }
-      throw new Error("Could not find a worksheet containing Date, Category and Amount columns with valid transaction rows.");
+      throw new Error("Could not find a worksheet containing the minimum Date and Amount columns with valid transaction rows.");
     }
     function transactionDedupKey(tx) {
-      return [tx.date, tx.type, tx.category, tx.description, tx.amount, tx.payment, tx.account, tx.billPeriod || "", tx.notes].join("|");
+      return [tx.date, tx.type, tx.category, tx.description, tx.amount, tx.payment, tx.account, tx.billPeriod || "", tx.rewardDestination || "", tx.notes].join("|");
     }
     function addImportedTransactions(incoming, sourceLabel) {
       const existing = new Set(state.transactions.map(transactionDedupKey));
       let added = 0;
       incoming.forEach(tx => {
+        if (tx.type === "expense" && tx.category && !CATEGORIES.includes(tx.category) && !state.customExpenseCategories.includes(tx.category)) state.customExpenseCategories.push(tx.category);
+        if (tx.type === "income" && tx.category && !INCOME_CATEGORIES.includes(tx.category) && !state.customIncomeCategories.includes(tx.category)) state.customIncomeCategories.push(tx.category);
         const key = transactionDedupKey(tx);
         if (!existing.has(key)) { state.transactions.push(tx); existing.add(key); added++; }
       });
@@ -811,7 +910,7 @@
         const imported = JSON.parse(await file.text());
         if (!imported || !Array.isArray(imported.transactions)) throw new Error("This JSON file is not a valid finance tracker backup.");
         if (!confirm("Restore this JSON backup? It will replace the current app data.")) return;
-        state = { transactions: imported.transactions.map(normalizeTransaction).filter(Boolean), budgets: imported.budgets && typeof imported.budgets === "object" ? imported.budgets : {} };
+        state = { transactions: imported.transactions.map(normalizeTransaction).filter(Boolean), budgets: imported.budgets && typeof imported.budgets === "object" ? imported.budgets : {}, customExpenseCategories: Array.isArray(imported.customExpenseCategories) ? imported.customExpenseCategories : [], customIncomeCategories: Array.isArray(imported.customIncomeCategories) ? imported.customIncomeCategories : [] };
         save(); showImportStatus(`Backup restored: ${state.transactions.length} transactions imported.`); return;
       }
       const isExcel = /\.(xlsx|xls|xlsm|xlsb)$/i.test(filename) || /spreadsheet|excel/.test(file.type);
@@ -834,6 +933,15 @@
     updateFormFields();
     $("type").addEventListener("change", () => { $("account").value = ""; updateFormFields(); });
     $("payment").addEventListener("change", refreshAccountField);
+    $("category").addEventListener("change", () => { $("rewardDestinationWrap").classList.toggle("hidden", !($("type").value === "income" && $("category").value === CASHBACK_CATEGORY)); refreshAccountField(); });
+    $("rewardDestination").addEventListener("change", refreshAccountField);
+    $("addCategoryBtn").addEventListener("click", addCustomCategory);
+    $("manageCategoryBtn").addEventListener("click", manageCustomCategories);
+    $("fabAdd").addEventListener("click", () => { resetTransactionForm(); $("type").value="expense"; updateFormFields(); switchTab("add"); $("description").focus(); });
+    $("downloadTemplate").addEventListener("click", () => {
+      const sample = "Date,Type,Amount,Category,Description,Payment Method,Card Name,Investment Instrument,Statement Month\r\n01-12-2026,Expense,25000,Rent,December rent,Bank transfer,,,,\r\n02-12-2026,Expense,450,Groceries,Groceries,UPI,,,,\r\n03-12-2026,Income,130000,Salary,Monthly salary,Bank transfer,,,,";
+      downloadFile("BudgetSmart_import_template.csv", new Blob(["\uFEFF",sample],{type:"text/csv;charset=utf-8"}));
+    });
     $("monthPicker").addEventListener("change", render);
     $("txForm").addEventListener("submit", event => {
       event.preventDefault();
@@ -842,7 +950,7 @@
       const payment = $("payment").value;
       let account = cleanAccountName($("account").value);
       const isCardRelated = type === "cardPayment" || (type === "expense" && payment === "Credit Card");
-      if (isCardRelated) account = canonicalCardName(account);
+      if (isCardRelated || (type === "income" && $("category").value === CASHBACK_CATEGORY && $("rewardDestination").value === "card")) account = canonicalCardName(account);
       if (!$("date").value || !Number.isFinite(amount) || amount <= 0 || !$("description").value.trim()) {
         alert("Please enter a valid date, description and amount greater than zero."); return;
       }
@@ -850,12 +958,14 @@
         alert("Please enter the credit card name. Use the same name for purchases and bill payments."); $("account").focus(); return;
       }
       const billPeriod = type === "cardPayment" ? normalizeMonth($("billPeriod").value) : "";
+      const rewardDestination = type === "income" && $("category").value === CASHBACK_CATEGORY ? $("rewardDestination").value : "bank";
+      if (type === "income" && $("category").value === CASHBACK_CATEGORY && rewardDestination === "card" && !account) { alert("Please enter the credit card receiving the cashback."); $("account").focus(); return; }
       if (type === "cardPayment" && !billPeriod) { alert("Please select the statement month this payment settles."); $("billPeriod").focus(); return; }
       const category = type === "cardPayment" ? CARD_PAYMENT_CATEGORY : $("category").value;
       const tx = {
         id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         type, date: $("date").value, category, description: $("description").value.trim(), amount,
-        payment, account, billPeriod, notes: $("notes").value.trim()
+        payment, account, billPeriod, rewardDestination: $("rewardDestination").value || "bank", notes: $("notes").value.trim()
       };
       if (editingId) {
         const index = state.transactions.findIndex(t => t.id === editingId);
@@ -902,6 +1012,7 @@
         } catch (error) { console.warn("Service worker registration failed:", error); }
       });
     }
+    $("footerVersion").textContent = `v${APP_VERSION}`;
     render();
   </script>
 </body>
