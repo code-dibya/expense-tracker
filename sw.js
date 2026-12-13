@@ -1,27 +1,67 @@
-const CACHE_NAME = "budgetsmart-cache-v232";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./sample-import.csv", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-512-maskable.png"];
+const CACHE = "budgetsmart-pwa-identity-v1";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icons/budgetsmart-icon-192-v1.png",
+  "./icons/budgetsmart-icon-512-v1.png",
+  "./icons/budgetsmart-icon-512-maskable-v1.png"
+];
+
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", event => {
-  event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter(key => /^(expense-tracker-cache-|budgetsmart-cache-)/.test(key) && key !== CACHE_NAME).map(key => caches.delete(key)));
-    await self.clients.claim();
-  })());
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(key => (key.startsWith("expense-pwa-") || key.startsWith("budgetsmart-pwa-")) && key !== CACHE)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    try {
-      const response = await fetch(event.request, { cache: "no-store" });
-      if (response.ok) cache.put(event.request, response.clone()).catch(() => {});
+
+  // Always revalidate navigations and the manifest so the installed PWA
+  // can discover new app-shell and identity metadata.
+  const isNavigation = request.mode === "navigate";
+  const isManifest = url.pathname.endsWith("/manifest.json");
+
+  if (isNavigation || isManifest) {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE).then(cache => cache.put(request, copy));
+      }
       return response;
-    } catch (error) {
-      return (await cache.match(event.request)) || (event.request.mode === "navigate" ? await cache.match("./index.html") : Response.error());
-    }
-  })());
+    }))
+  );
 });
