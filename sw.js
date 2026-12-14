@@ -1,9 +1,10 @@
-const CACHE = "budgetsmart-pwa-cards-v1";
+const CACHE = "budgetsmart-pwa-v242";
 
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./sample-import.csv",
   "./card-management.js",
   "./icons/budgetsmart-icon-192-v1.png",
   "./icons/budgetsmart-icon-512-v1.png",
@@ -22,12 +23,10 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys
-          .filter(key =>
-            (key.startsWith("expense-pwa-") || key.startsWith("budgetsmart-pwa-")) &&
-            key !== CACHE
-          )
-          .map(key => caches.delete(key))
+        keys.filter(key =>
+          (key.startsWith("expense-pwa-") || key.startsWith("budgetsmart-pwa-")) &&
+          key !== CACHE
+        ).map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
   );
@@ -42,29 +41,31 @@ self.addEventListener("fetch", event => {
 
   const isNavigation = request.mode === "navigate";
   const isManifest = url.pathname.endsWith("/manifest.json");
+
   if (isNavigation || isManifest) {
     event.respondWith(
       fetch(request, { cache: "no-cache" })
         .then(response => {
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
+            caches.open(CACHE).then(cache => cache.put(request, response.clone()));
           }
           return response;
         })
-        .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
+        .catch(() =>
+          caches.match(request).then(cached => cached || caches.match("./index.html"))
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request)
-      .then(cached => cached || fetch(request).then(response => {
+    caches.match(request).then(cached =>
+      cached || fetch(request).then(response => {
         if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(request, copy));
+          caches.open(CACHE).then(cache => cache.put(request, response.clone()));
         }
         return response;
-      }))
+      })
+    )
   );
 });
