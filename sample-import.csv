@@ -1,4 +1,6 @@
-Date,Amount,Type,Category,Description,Payment Method,Card Name,Statement Month
-01-12-2026,25000,Expense,Rent,Monthly rent,Bank transfer,,,
-02-12-2026,450,Expense,Groceries,Groceries,UPI,,,
-03-12-2026,131965,Income,Salary,Monthly salary,Bank transfer,,,
+Type,Date,Category,Description,Amount,Payment,Account,Statement month,Statement period mode,Statement start date,Statement end date,Notes
+Expense,2026-12-01,Rent,Monthly rent,19063,Bank transfer,,,,,,Example expense
+Income,2026-12-01,Salary,Monthly salary,131965,Bank transfer,,,,,,Example income
+Investment,2026-12-10,Recurring Deposit (RD),Monthly RD,6500,Auto-debit,SBI,,,,,Example investment
+cardPayment,2026-12-10,Credit Card Payment,November statement,2912,UPI,SBI Cashback,2026-11,month,,,Simple month-only period
+cardPayment,2026-12-12,Credit Card Payment,Statement ending 15 Dec,4500,Bank transfer,SBI Cashback,,range,2026-11-16,2026-12-15,Advanced date-range period
