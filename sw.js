@@ -1,9 +1,10 @@
-const CACHE = "budgetsmart-pwa-v241";
+const CACHE = "budgetsmart-pwa-cards-v1";
+
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./sample-import.csv",
+  "./card-management.js",
   "./icons/budgetsmart-icon-192-v1.png",
   "./icons/budgetsmart-icon-512-v1.png",
   "./icons/budgetsmart-icon-512-maskable-v1.png"
@@ -21,7 +22,11 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(key => (key.startsWith("expense-pwa-") || key.startsWith("budgetsmart-pwa-")) && key !== CACHE)
+        keys
+          .filter(key =>
+            (key.startsWith("expense-pwa-") || key.startsWith("budgetsmart-pwa-")) &&
+            key !== CACHE
+          )
           .map(key => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -31,25 +36,35 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
   const isNavigation = request.mode === "navigate";
   const isManifest = url.pathname.endsWith("/manifest.json");
   if (isNavigation || isManifest) {
     event.respondWith(
       fetch(request, { cache: "no-cache" })
         .then(response => {
-          if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then(cache => cache.put(request, copy));
+          }
           return response;
         })
         .catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }
+
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
-      return response;
-    }))
+    caches.match(request)
+      .then(cached => cached || fetch(request).then(response => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy));
+        }
+        return response;
+      }))
   );
 });
