@@ -1,4 +1,4 @@
-const CACHE = "budgetsmart-pwa-v240";
+const CACHE = "budgetsmart-pwa-v241";
 const APP_SHELL = [
   "./",
   "./index.html",

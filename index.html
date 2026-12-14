@@ -189,22 +189,25 @@
     .expense-detail-head h3{margin:0}
     .period-range-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
     .period-range-fields .full{grid-column:1/-1}
-    .card-carousel{max-width:620px;margin:8px auto 0}
-    .card-stack{position:relative;padding-bottom:17px;touch-action:pan-y;user-select:none}
-    .card-stack-peek{position:absolute;left:12px;right:12px;top:13px;height:calc(100% - 2px);border:1px solid #ccdae9;border-radius:18px;background:linear-gradient(125deg,#eef5fc,#e6edf6);z-index:0;box-shadow:0 4px 12px #13264c12;display:flex;align-items:flex-end;padding:0 13px 1px;color:#536780;font-size:.68rem;font-weight:750;overflow:hidden}
-    .card-stack-front{position:relative;z-index:1;background:linear-gradient(140deg,#fff,#f9fbff);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px #13264c12;min-height:180px}
+    .card-carousel{max-width:760px;margin:8px auto 0;min-width:0}
+    .card-carousel-track{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 13px;scroll-snap-type:x mandatory;scroll-padding-left:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b8c7da #edf2f8}
+    .card-carousel-track::-webkit-scrollbar{height:5px}
+    .card-carousel-track::-webkit-scrollbar-track{background:#edf2f8;border-radius:99px}
+    .card-carousel-track::-webkit-scrollbar-thumb{background:#b8c7da;border-radius:99px}
+    .card-carousel-slide{flex:0 0 87%;max-width:560px;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+    .card-stack-front{background:linear-gradient(140deg,#fff,#f9fbff);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px #13264c12;min-height:180px;height:100%}
     .card-stack-front h3{font-size:1.08rem;margin:0 0 13px;color:var(--navy);overflow-wrap:anywhere}
     .cc-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .cc-metric{padding:9px;border-radius:11px;background:#f3f7fb}
-    .cc-metric span{display:block;color:var(--muted);font-size:.72rem}
-    .cc-metric strong{display:block;margin-top:3px;font-size:1rem;font-variant-numeric:tabular-nums}
+    .cc-metric{padding:9px;border-radius:11px;background:#f3f7fb;min-width:0}
+    .cc-metric span{display:block;color:var(--muted);font-size:.72rem;line-height:1.35}
+    .cc-metric strong{display:block;margin-top:3px;font-size:1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .cc-statement-list{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:grid;gap:7px}
     .cc-statement{font-size:.77rem;line-height:1.45;color:var(--muted)}
     .cc-statement b{color:var(--ink)}
-    .cc-controls{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
-    .cc-controls button{width:38px;height:38px;padding:0;border-radius:50%;background:#eaf0ff;color:var(--navy);font-size:1.35rem}
-    .cc-controls span{color:var(--muted);font-size:.8rem;font-weight:700}
-    .cc-swipe-hint{text-align:center;color:var(--muted);font-size:.7rem;margin-top:5px}
+    .card-carousel-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 3px;color:var(--muted);font-size:.72rem}
+    .card-carousel-position{font-weight:800;color:#44546c;white-space:nowrap}
+    .card-carousel-hint{text-align:right}
+    @media(min-width:700px){.card-carousel-slide{flex-basis:78%}}
     .empty-state{padding:20px;text-align:center;color:var(--muted)}
     @media(max-width:520px){
       .monthbar{align-items:end;flex-direction:row}.monthbar strong{font-size:.95rem}.month-select{width:55%}
@@ -341,7 +344,7 @@
       </div>
     </section>
   </main>
-  <footer class="creator">Built by Dibya Mukherjee · BudgetSmart v2.4.0</footer>
+  <footer class="creator">Built by Dibya Mukherjee · BudgetSmart v2.4.1</footer>
   <script>
     "use strict";
     const CATEGORIES = [
@@ -358,7 +361,7 @@
     ];
     const CARD_PAYMENT_CATEGORY = "Credit Card Payment";
     const STORE_KEY = "personalFinanceTracker_v2";
-    const APP_VERSION = "2.4.0";
+    const APP_VERSION = "2.4.1";
     const CATEGORY_COLORS = ["#1769aa","#16A34A","#F59E0B","#7c3aed","#0891b2","#db2777","#64748b","#ea580c","#0f766e","#4f46e5","#65a30d","#9333ea","#0284c7","#be123c","#a16207"];
     const $ = (id) => document.getElementById(id);
     let state;
@@ -686,6 +689,7 @@
         group.transactions.push(t);
       });
       if (!groups.size) {
+        cardCarouselIndex = 0;
         $("cardSummary").innerHTML = '<div class="empty-state">No credit card activity recorded yet. Add a purchase using Credit Card as the payment method to start tracking a card.</div>';
         return;
       }
@@ -707,38 +711,51 @@
         });
         return { ...group, purchases, payments, rewards, settlements };
       }).sort((a,b)=>a.display.localeCompare(b.display));
-      cardCarouselIndex = Math.min(cardCarouselIndex, cards.length - 1);
-      const current = cards[cardCarouselIndex];
-      const next = cards[(cardCarouselIndex + 1) % cards.length];
+
+      cardCarouselIndex = Math.max(0, Math.min(cardCarouselIndex, cards.length - 1));
       $("cardSummary").innerHTML = `<div class="card-carousel" id="cardCarousel">
-        <div class="card-stack" id="cardStack">
-          ${cards.length > 1 ? `<div class="card-stack-peek" aria-hidden="true"><span>Next card · ${escapeHTML(next.display)}</span></div>` : ""}
-          <article class="card-stack-front">
-            <h3>${escapeHTML(current.display)}</h3>
+        <div class="card-carousel-track" id="cardCarouselTrack" tabindex="0" aria-label="Credit card activity. Scroll horizontally to browse cards.">
+          ${cards.map((card, index) => `<article class="card-stack-front card-carousel-slide" data-card-index="${index}" aria-label="${escapeHTML(card.display)}, card ${index + 1} of ${cards.length}">
+            <h3>${escapeHTML(card.display)}</h3>
             <div class="cc-metrics">
-              <div class="cc-metric"><span>Purchases · ${escapeHTML(monthLabel(selectedMonth()))}</span><strong>${money(current.purchases)}</strong></div>
-              <div class="cc-metric"><span>Bills paid · ${escapeHTML(monthLabel(selectedMonth()))}</span><strong>${money(current.payments)}</strong></div>
-              <div class="cc-metric"><span>Cashback / credits</span><strong>${money(current.rewards)}</strong></div>
-              <div class="cc-metric"><span>All-time card activity</span><strong>${current.transactions.length} entries</strong></div>
+              <div class="cc-metric"><span>Purchases · ${escapeHTML(monthLabel(selectedMonth()))}</span><strong>${money(card.purchases)}</strong></div>
+              <div class="cc-metric"><span>Bills paid · ${escapeHTML(monthLabel(selectedMonth()))}</span><strong>${money(card.payments)}</strong></div>
+              <div class="cc-metric"><span>Cashback / credits</span><strong>${money(card.rewards)}</strong></div>
+              <div class="cc-metric"><span>All-time card activity</span><strong>${card.transactions.length} entries</strong></div>
             </div>
-            <div class="cc-statement-list">${current.settlements.length ? current.settlements.join("") : '<div class="cc-statement">No bill settlements recorded for this card yet.</div>'}</div>
-          </article>
+            <div class="cc-statement-list">${card.settlements.length ? card.settlements.join("") : '<div class="cc-statement">No bill settlements recorded for this card yet.</div>'}</div>
+          </article>`).join("")}
         </div>
-        <div class="cc-controls"><button type="button" id="cardPrev" aria-label="Previous card">‹</button><span>${cardCarouselIndex + 1} of ${cards.length}${cards.length > 1 ? ` · ${escapeHTML(next.display)} next` : ""}</span><button type="button" id="cardNext" aria-label="Next card">›</button></div>
-        ${cards.length > 1 ? '<div class="cc-swipe-hint">Swipe left or right to browse cards</div>' : ''}
+        ${cards.length > 1 ? `<div class="card-carousel-footer"><span class="card-carousel-position" id="cardCarouselPosition">${cardCarouselIndex + 1} of ${cards.length} cards</span><span class="card-carousel-hint">Scroll or swipe horizontally for more cards</span></div>` : ""}
       </div>`;
-      const move = delta => { cardCarouselIndex = (cardCarouselIndex + delta + cards.length) % cards.length; renderCardSummary(items); };
-      $("cardPrev").addEventListener("click", () => move(-1));
-      $("cardNext").addEventListener("click", () => move(1));
-      const stack = $("cardStack");
-      let touchStartX = null;
-      stack.addEventListener("touchstart", event => { touchStartX = event.changedTouches[0].clientX; }, { passive: true });
-      stack.addEventListener("touchend", event => {
-        if (touchStartX === null) return;
-        const dx = event.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dx) > 45 && cards.length > 1) move(dx < 0 ? 1 : -1);
-        touchStartX = null;
+
+      const track = $("cardCarouselTrack");
+      const slides = [...track.querySelectorAll(".card-carousel-slide")];
+      const initialSlide = slides[cardCarouselIndex];
+      if (initialSlide && cardCarouselIndex > 0) {
+        track.scrollLeft = Math.max(0, initialSlide.offsetLeft - track.offsetLeft);
+      }
+      const updatePosition = () => {
+        const trackLeft = track.getBoundingClientRect().left;
+        let nearestIndex = 0;
+        let nearestDistance = Infinity;
+        slides.forEach((slide, index) => {
+          const distance = Math.abs(slide.getBoundingClientRect().left - trackLeft - 2);
+          if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestIndex = index;
+          }
+        });
+        cardCarouselIndex = nearestIndex;
+        const position = $("cardCarouselPosition");
+        if (position) position.textContent = `${nearestIndex + 1} of ${cards.length} cards`;
+      };
+      let positionFrame = 0;
+      track.addEventListener("scroll", () => {
+        if (positionFrame) cancelAnimationFrame(positionFrame);
+        positionFrame = requestAnimationFrame(updatePosition);
       }, { passive: true });
+      updatePosition();
     }
     let selectedExpenseCategory = "";
     function renderExpenseExplorer() {
