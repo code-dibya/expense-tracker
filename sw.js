@@ -1,4 +1,4 @@
-const CACHE = "budgetsmart-pwa-v242";
+const CACHE = "budgetsmart-pwa-v243";
 
 const APP_SHELL = [
   "./",
@@ -6,6 +6,7 @@ const APP_SHELL = [
   "./manifest.json",
   "./sample-import.csv",
   "./card-management.js",
+  "./budgetsmart-v243-enhancements.js",
   "./icons/budgetsmart-icon-192-v1.png",
   "./icons/budgetsmart-icon-512-v1.png",
   "./icons/budgetsmart-icon-512-maskable-v1.png"
